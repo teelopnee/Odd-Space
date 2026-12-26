@@ -160,6 +160,11 @@ func _bake_navigation() -> void:
 	nm.cell_height = 0.25
 	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	nm.geometry_collision_mask = 1
+	# The bake itself stays on a thread, but the server must take the result over on the main one: its
+	# background hand-over loses the update now and then when one planet follows another, and then nobody
+	# on the new planet can find a path for the whole visit (map_get_closest_point stays at 0, 0, 0).
+	NavigationServer3D.map_set_use_async_iterations(get_world_3d().navigation_map, false)
+	NavigationServer3D.region_set_use_async_iterations(nav_region.get_rid(), false)
 	nav_region.navigation_mesh = nm
 	nav_region.bake_navigation_mesh(true)
 
