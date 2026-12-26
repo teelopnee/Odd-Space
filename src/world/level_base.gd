@@ -329,8 +329,10 @@ func spawn_npc(role: String, pos: Vector3, recruit_id: String = "") -> NPC:
 		var pool := ["poor", "worker", "artsy", "corporate", "rebel", "weird"]
 		n.traits.assign([pool[rng.randi() % pool.size()], pool[rng.randi() % pool.size()]])
 	n.gravity_scale = gravity_scale
+	# Before add_child: _ready() remembers this spot as the person's home. Set afterwards, home was the map
+	# corner (0, 0, 0) for everybody, and the whole street slowly walked off to it.
+	n.position = pos + Vector3(0, 0.1, 0)
 	actors.add_child(n)
-	n.global_position = pos + Vector3(0, 0.1, 0)
 	return n
 
 

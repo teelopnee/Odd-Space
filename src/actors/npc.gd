@@ -155,7 +155,7 @@ func _physics_process(delta: float) -> void:
 	if state == "dead":
 		return
 	var step := 1.0
-	if state == "idle" and _approach_kind == "" and ViewLod.off_screen(global_position):
+	if state == "idle" and _approach_kind == "" and (ViewLod.off_screen(global_position) or _minding_shop()):
 		_lod_acc += delta
 		_lod_n += 1
 		if _lod_n < LOD_EVERY:
@@ -170,6 +170,7 @@ func _physics_process(delta: float) -> void:
 		_lod_acc = 0.0
 	_timer -= delta
 	_talking -= delta
+	_strolling = false
 	_life(delta)
 	var move := Vector3.ZERO
 	match state:
@@ -221,6 +222,8 @@ func _physics_process(delta: float) -> void:
 	var at_post: bool = role == "keeper" and state == "idle" and move == Vector3.ZERO
 	if at_post:
 		velocity.y = 0.0
+	elif _strolling and move != Vector3.ZERO and is_on_floor():
+		global_position += velocity / step * delta  # this stretch was checked when it was picked (_wander)
 	elif move != Vector3.ZERO or not is_on_floor():
 		move_and_slide()
 	if move.length() > 0.1:
@@ -322,6 +325,7 @@ func end_activity() -> void:
 	_act_time = 0.0
 	_home = global_position
 	_wander_target = _home
+	_strolled = false
 
 
 ## Something good just happened nearby: the crowd cheers.
@@ -339,7 +343,15 @@ func react_cheer() -> void:
 		say(["WOOO!", "Legend!", "Did you see that?!", "Finally, someone did something!", "Put it on Lumen!"][_rng.randi() % 5], 2.0)
 
 
+## A shop owner standing at the door with the player nowhere near: nothing to do but breathe.
+func _minding_shop() -> bool:
+	return role == "keeper" and activity == "" and _talking <= 0.0 and velocity == Vector3.ZERO \
+			and _player != null and is_instance_valid(_player) \
+			and global_position.distance_squared_to(_player.global_position) > 49.0
+
+
 func _wander() -> Vector3:
+	_strolling = false
 	if _timer > 0.0:
 		return Vector3.ZERO
 	var to := _wander_target - global_position
@@ -347,8 +359,38 @@ func _wander() -> Vector3:
 	if to.length() < 0.4 or _timer < -5.0:
 		_timer = _rng.randf_range(1.5, 4.0)
 		_wander_target = _home + Vector3(_rng.randf_range(-2.5, 2.5), 0, _rng.randf_range(-2.5, 2.5))
+		if not _clear_walk(_wander_target):
+			_wander_target = global_position  # a wall or a prop in the way: stay here and look around
+		_strolled = true
 		return Vector3.ZERO
+	_strolling = _strolled
+	if _strolling and _player != null and is_instance_valid(_player) \
+			and (_player.global_position - global_position - to.normalized() * 0.5).length_squared() < 0.5:
+		return Vector3.ZERO  # you're standing in the way
 	return to.normalized()
+
+
+## A stroll is checked against the world once, when it is picked, instead of colliding with it on every
+## step: wandering crowds were most of the CPU bill, and people used to grind along walls.
+var _strolling := false
+var _strolled := false  # the current target came out of _clear_walk (the first one is just "home")
+static var _walk_shape: CapsuleShape3D
+
+
+func _clear_walk(to: Vector3) -> bool:
+	if _walk_shape == null:
+		_walk_shape = CapsuleShape3D.new()
+		_walk_shape.radius = 0.36
+		_walk_shape.height = 1.3
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _walk_shape
+	q.collision_mask = 1
+	q.transform = Transform3D(Basis(), global_position + Vector3(0, 0.8, 0))
+	q.motion = (to - global_position) * Vector3(1, 0, 1)
+	var hit := get_world_3d().direct_space_state.cast_motion(q)
+	return hit.size() == 2 and hit[0] >= 0.99
+
+
 
 
 # --- Witness hooks ----------------------------------------------------------------------
