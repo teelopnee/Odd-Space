@@ -20,6 +20,7 @@ var interactions: Dictionary = {}
 var stories: Dictionary = {}
 var venues: Dictionary = {}
 var counters: Dictionary = {}  ## NPC counter-moves + approaches (data/counters.json)
+var npc_ai: Dictionary = {}  ## typed chat with an NPC: scripts, AI backend, limits (NpcChat)
 
 
 func _ready() -> void:
@@ -42,6 +43,7 @@ func reload() -> void:
 	stories = _load("stories.json")
 	venues = _load("venues.json")
 	counters = _load("counters.json")
+	npc_ai = _load("npc_ai.json")
 
 
 func faction_ids() -> Array:

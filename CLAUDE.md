@@ -13,7 +13,7 @@ with the Godot Android editor and syncs through GitHub (`main`), so:
 
 ## Layout
 - `src/autoload/` singletons (order matters, see `project.godot`): `EventBus`, `DataDB`, `Game`,
-  `Factions`, `Causality`, `Origin`, `Crew`, `FlawPerk`, `Encounters`, `Saga`, `Stories`, `Interactions`, `ShipAI`, `Audio`, `Router`.
+  `Factions`, `Causality`, `Origin`, `Crew`, `FlawPerk`, `Encounters`, `Saga`, `Stories`, `Interactions`, `NpcChat`, `ShipAI`, `Audio`, `Router`.
   `Origin` = 6 tag categories (class incl. 5 Consortium heirs .. beggar, age + exact years, background, personality,
   motivation, secret; `data/tags.json`). `Saga` = branching procedural main story (`data/saga.json`: approaches per beat,
   surrender choices, twist, 15+ finales, composed endings, early motivation endings). `Stories` = per-planet local arcs
@@ -81,6 +81,15 @@ with the Godot Android editor and syncs through GitHub (`main`), so:
   (`reactions.json venue_option_kind`) -> `_keeper_reacts`: mood + reaction (`reactions.json keeper`: regular, grateful,
   banned, robbed, fan, heckler, scared, grudge...) + afterword + counter `counters.venue.keeper_<kind>_<ok|fail>` (falls back
   to the person counters). Test: `tools/keeper_test.gd` (all 14 shop types x outcomes, bans, death, return visit).
+- Typed chat with ONE shop owner (pilot, branch only until the owner approves it): autoload `NpcChat` + `data/npc_ai.json`
+  (10 scripts, limits, prompt). Order: not English -> `unknown` script; a script matches -> script; else `NpcBrain.ask`;
+  late / offline / unusable -> script. The answer is only `{act, say, trust}`: act = allow-listed pose played on the sprite
+  alone (its process_mode is ALWAYS during the chat, the rest stays paused), say = cleaned English <= 120 chars, trust =
+  capped per reply, per in-game day (`day_seconds` of play time) and never across 45 / -60. Never let an AI answer reach
+  credits, items, quests, bounties or reactions. New provider = subclass `NpcBrain` (`src/core/npc_brain.gd`) + one line in
+  `create()`; no API keys in the project. Text input in dialogues: a choice with `"input": true` (`HUD._add_text_choice`).
+  The pilot owner is the first one whose shop menu you open (`Game.flags["npc_chat"]`: who, notes, daily trust).
+  Test: `tools/npc_chat_test.gd` (`-- --live` = also ask the real Ollama). Guide for the owner: `docs/NPC_AI_TEST.md`.
 - Combat pacing: `Enemy._take_token()` = attack tokens (max 2 attackers, 1 shooter at a time; saga bosses exempt);
   ranged foes kite rarely + slowly and stand still 0.9 s after each burst ("recover"); enemy bolts x0.78 speed;
   allies join within 8 m with a staggered delay; `WorldGen._scatter_enemy` spreads foes as patrols of 1-2 (swarms of 3).

@@ -657,6 +657,9 @@ func open_venue(venue_id: String, sign_text: String, faction: String, door: Node
 		for c in verbs_here.slice(0, 3):
 			c["text"] = "(%s) %s" % [keeper.npc_name, c["text"]]
 			choices.append(c)
+		var chat := NpcChat.shop_choice(keeper)
+		if not chat.is_empty():
+			choices.append(chat)
 	choices.append({"id": "leave", "text": "Leave"})
 	EventBus.dialogue_requested.emit(title, text, choices, _on_venue_choice)
 
@@ -729,6 +732,10 @@ func _on_venue_choice(choice: String) -> void:
 	if choice.begins_with("act:"):
 		if keeper:
 			resolve(keeper, choice.substr(4))
+		return
+	if choice == "chat":
+		if keeper:
+			NpcChat.open(keeper)
 		return
 	var vid: String = _venue_ctx.id
 	var v: Dictionary = DataDB.venues.get("venues", {}).get(vid, {})

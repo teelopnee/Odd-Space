@@ -963,6 +963,10 @@ func show_dialogue(speaker: String, text: String, choices: Array, callback: Call
 	var list := choices if not choices.is_empty() else [{"id": "", "text": "OK"}]
 	var first := true
 	for ch in list:
+		if ch.get("input", false):
+			_add_text_choice(ch)
+			first = false
+			continue
 		var b := Button.new()
 		b.text = "> " + str(ch.get("text", "..."))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -972,6 +976,24 @@ func show_dialogue(speaker: String, text: String, choices: Array, callback: Call
 		if first and not b.disabled:
 			_safe_focus.call_deferred(b)
 			first = false
+
+
+## A choice the player types ({"input": true}): the callback gets the choice id + the text.
+func _add_text_choice(ch: Dictionary) -> void:
+	var e := LineEdit.new()
+	e.placeholder_text = str(ch.get("text", ""))
+	e.max_length = int(ch.get("max", 160))
+	e.custom_minimum_size = Vector2(0, 44)
+	e.text_submitted.connect(func(t: String): _on_choice(str(ch.get("id", "")) + t))
+	_dialogue_choices.add_child(e)
+	e.edit.call_deferred()
+
+
+## Take down a "please wait" dialogue whose answer has arrived; the caller shows the next one right away.
+func finish_waiting(callback: Callable) -> void:
+	if _dialogue_open and _dialogue_cb == callback:
+		_dialogue_open = false
+		_dialogue_cb = Callable()
 
 
 func _on_choice(id: String) -> void:

@@ -152,3 +152,6 @@ content counts over `data/*.json` and `assets/audio`, research in the table abov
   save line was a raw ISO timestamp printed over the striped sun; "WAKE UP IN: CARGO HOLD" contradicted "Cold Storage
   Lot 47" beside it. All fixed (START begins only from a pad; hints follow the input device; touch-on = touch prompts;
   "6 Nov, 12:35" on a dark plate; "COLD STORAGE LOT 47 - CARGO HOLD").
+- npc-ai pilot (branch, not in main): type your own words to one shop owner. Scripts first, local Ollama for the rest,
+  scripted line when it is slow or down; mood capped at +-5 per in-game day, poses only, no access to money / items / quests.
+  Checked with tools/npc_chat_test.gd (fake AI, dead and hanging servers, 20 trick inputs, save / load) and qwen3.5:4b.
