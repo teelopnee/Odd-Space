@@ -113,6 +113,11 @@ func walkable(x: int, z: int) -> bool:
 	return not WALKABLE_EXCLUDE.has(cell(x, z))
 
 
+## Open ground at a world position (no wall, water or prop on that tile)?
+func is_floor_at(pos: Vector3) -> bool:
+	return ".,_NMWPEGBHRUFQJZ".contains(cell(floori(pos.x / TILE), floori(pos.z / TILE)))
+
+
 func center(x: int, z: int) -> Vector3:
 	return Vector3(x * TILE + TILE * 0.5, 0.0, z * TILE + TILE * 0.5)
 

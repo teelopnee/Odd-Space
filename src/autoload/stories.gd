@@ -8,15 +8,18 @@ extends Node
 ## The outcome changes the planet for the rest of the run (crisis resolved or
 ## worse, prices, air, even who controls it) and becomes a slide of your ending.
 ##
-## STREET EVENTS ("street"): 1-2 random incidents each landing - muggings,
-## repossessions, evictions, auctions of frozen people - with choices that depend
-## on your class, age, background, personality and inventory.
+## STREET EVENTS ("street"): muggings, repossessions, evictions, auctions of frozen people - with
+## choices that depend on your class, age, background, personality and inventory. One is going on where
+## you land; the others come to you while you walk (StreetDirector). No event is met twice in one life:
+## when all of them are used, the street stays quiet.
 
 const LOCAL_COLOR := Color(0.75, 0.5, 1.0)
 const STREET_COLOR := Color(1.0, 0.55, 0.2)
 
 var local: Dictionary = {}        # planet_id -> story state
 var street_done: Dictionary = {}  # planet_id -> [event ids]
+var street_seen: Array = []       # every event this life has met, wherever it was
+var street_open: Dictionary = {}  # planet_id -> the landing event you haven't dealt with yet
 var _visit := {"planet": "", "events": []}
 var _rng := RandomNumberGenerator.new()
 var _pending_enemy: Node = null
@@ -31,6 +34,8 @@ func _ready() -> void:
 func reset() -> void:
 	local.clear()
 	street_done.clear()
+	street_seen.clear()
+	street_open.clear()
 	_visit = {"planet": "", "events": []}
 
 
@@ -113,24 +118,61 @@ func _task_text(s: Dictionary) -> String:
 
 # --- Street events --------------------------------------------------------------------------------
 
-## Called once per landing: roll this visit's street incidents.
+## Called once per landing: pick the incident that is going on where you land. Loading a save lands you
+## again: the one you left unfinished is still there, instead of using up another.
 func begin_visit(planet_id: String) -> void:
 	ensure_local(planet_id)
-	var done: Array = street_done.get(planet_id, [])
-	var pool := []
+	var open := str(street_open.get(planet_id, ""))
+	if open == "":
+		var pool := unused_street()
+		if not pool.is_empty():
+			open = pool[_rng.randi() % pool.size()]
+			street_seen.append(open)
+			street_open[planet_id] = open
+	_visit = {"planet": planet_id, "events": [open] if open != "" else []}
+
+
+## Events this life hasn't met yet.
+func unused_street() -> Array:
+	var used := street_seen.duplicate()
+	for pid in street_done:
+		used.append_array(street_done[pid])
+	var out := []
 	for e in DataDB.stories.get("street", []):
-		if not done.has(e.get("id", "")):
-			pool.append(e)
-	pool.shuffle()
-	var picks := []
-	for e in pool:
-		if picks.size() >= 2:
-			break
-		picks.append(e.get("id", ""))
-	_visit = {"planet": planet_id, "events": picks}
+		if not used.has(e.get("id", "")):
+			out.append(str(e.get("id", "")))
+	return out
 
 
-func _street_event(id: String) -> Dictionary:
+## The next incident that comes to you on this planet, or "" when it should stay quiet. Planets you haven't
+## been to keep their share, so the last world isn't silent because the first one used everything up.
+func next_street() -> String:
+	var pool := unused_street()
+	var share := maxi(1, int(DataDB.stories.get("street", []).size() / maxi(1, Game.galaxy.size())))
+	var waiting := 0
+	for p in Game.galaxy:
+		if p.get("id", "") != Game.location_id and not p.get("visited", false):
+			waiting += 1
+	if pool.size() - share * waiting <= 0:
+		return ""
+	var id: String = pool[_rng.randi() % pool.size()]
+	street_seen.append(id)
+	return id
+
+
+## It never got to you (a fight broke out first): it can still happen later.
+func unsee_street(id: String) -> void:
+	street_seen.erase(id)
+
+
+## Over, one way or the other.
+func close_street(id: String) -> void:
+	for pid in street_open.keys():
+		if street_open[pid] == id:
+			street_open.erase(pid)
+
+
+func street_event(id: String) -> Dictionary:
 	for e in DataDB.stories.get("street", []):
 		if e.get("id", "") == id:
 			return e
@@ -162,7 +204,7 @@ func spawns_for(planet_id: String) -> Array:
 					out.append({"kind": "guards", "count": int(t.get("guards", 2)), "faction": Game.planet_by_id(planet_id).get("controller", ""), "key": "story_guards:" + planet_id})
 	if _visit.planet == planet_id:
 		for eid in _visit.events:
-			var e := _street_event(eid)
+			var e := street_event(eid)
 			if e.is_empty() or (street_done.get(planet_id, []) as Array).has(eid):
 				continue
 			out.append({"kind": "street", "key": "street:" + eid, "story_id": "street:" + eid, "event": e, "color": STREET_COLOR})
@@ -288,7 +330,7 @@ func _fill(text: String, planet_id: String) -> String:
 
 
 func _talk_street(npc: Node, eid: String) -> void:
-	var e := _street_event(eid)
+	var e := street_event(eid)
 	if e.is_empty():
 		return
 	var choices := []
@@ -299,7 +341,10 @@ func _talk_street(npc: Node, eid: String) -> void:
 		if ch.has("chance"):
 			text += "  [%d%%]" % roundi(_chance(ch) * 100.0)
 		choices.append({"id": ch.id, "text": text})
-	EventBus.dialogue_requested.emit(str(e.get("title", "!")), str(e.get("text", "")), choices, _on_street_choice.bind(npc, eid))
+	var scene := str(e.get("text", ""))
+	if npc.has_meta("came_to_you"):  # they ran up to you: the same incident, told from where you stand
+		scene = str(e.get("enter", {}).get("text", scene))
+	EventBus.dialogue_requested.emit(str(e.get("title", "!")), scene, choices, _on_street_choice.bind(npc, eid))
 
 
 func _chance(ch: Dictionary) -> float:
@@ -307,7 +352,7 @@ func _chance(ch: Dictionary) -> float:
 
 
 func _on_street_choice(choice: String, npc: Node, eid: String) -> void:
-	var e := _street_event(eid)
+	var e := street_event(eid)
 	var ch: Dictionary = {}
 	for c in e.get("choices", []):
 		if c.get("id", "") == choice:
@@ -340,6 +385,7 @@ func _on_street_choice(choice: String, npc: Node, eid: String) -> void:
 	var done: Array = street_done.get(Game.location_id, [])
 	done.append(eid)
 	street_done[Game.location_id] = done
+	close_street(eid)
 	Saga._log("STREET: " + str(e.get("title", "")), text)
 	EventBus.dialogue_requested.emit(str(e.get("title", "")), text, [], Callable())
 	if o.has("spawn_hostile"):
@@ -403,12 +449,14 @@ func _on_action_recorded(node: Dictionary) -> void:
 # --- Save ------------------------------------------------------------------------------------------
 
 func to_save() -> Dictionary:
-	return {"local": local, "street_done": street_done}
+	return {"local": local, "street_done": street_done, "street_seen": street_seen, "street_open": street_open}
 
 
 func from_save(d: Dictionary) -> void:
 	reset()
 	local = d.get("local", {})
 	street_done = d.get("street_done", {})
+	street_seen = d.get("street_seen", [])
+	street_open = d.get("street_open", {})
 	for pid in local:
 		local[pid]["progress"] = int(local[pid].get("progress", 0))

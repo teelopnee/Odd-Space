@@ -569,27 +569,41 @@ func refresh_quests() -> void:
 				if str(spec.get("marker", "")) != "":
 					attach_marker(n, spec.marker, spec.get("color", Color(0.75, 0.5, 1.0)))
 			"street":
-				var ev: Dictionary = spec.get("event", {})
-				var center := random_floor_position(7.0)
-				var who: Dictionary = ev.get("who", {})
-				var n := spawn_npc("civilian", center)
-				n.story_id = spec.story_id
-				n.npc_name = str(who.get("name", "Stranger"))
-				n.look = CharacterLook.random_look(rng, str(who.get("style", "civilian")))
-				n.sprite.set_look(n.look)
-				n.name_label.text = n.npc_name + "\n<%s>" % str(ev.get("title", "")).to_upper()
-				n.add_to_group("story_npc")
-				attach_marker(n, "!", spec.get("color", Color(1.0, 0.55, 0.2)))
-				var victim: Dictionary = ev.get("victim", {})
-				if not victim.is_empty():
-					var v := spawn_npc("civilian", center + Vector3(1.4, 0, 0.4))
-					v.npc_name = str(victim.get("name", "Bystander"))
-					v.look = CharacterLook.random_look(rng, str(victim.get("style", "civilian")))
-					v.sprite.set_look(v.look)
-					v.name_label.text = v.npc_name
-					v.set_meta("street_victim", spec.story_id)
+				street_cast = spawn_street_cast(spec.get("event", {}), street_stage())
 			"guards":
 				_spawn_guards(random_floor_position(12.0), int(spec.get("count", 2)), str(spec.get("faction", "")))
+
+
+## The incident going on where you landed: its people, the one who does the talking first.
+var street_cast: Array = []
+
+
+## Where the landing incident plays (planets put it in view of the ship).
+func street_stage() -> Vector3:
+	return random_floor_position(7.0)
+
+
+## Everyone in a street event, the lead first. The lead carries the marker; talking to any of them opens it.
+func spawn_street_cast(ev: Dictionary, center: Vector3) -> Array:
+	var enter: Dictionary = ev.get("enter", {})
+	var people := [ev.get("who", {})]
+	if not (ev.get("victim", {}) as Dictionary).is_empty():
+		people.insert(0 if enter.get("lead", "who") == "victim" else 1, ev["victim"])
+	people.append_array(enter.get("cast", []))
+	var spots := [Vector3.ZERO, Vector3(1.4, 0, 0.4), Vector3(-1.3, 0, -0.5), Vector3(0.6, 0, -1.4)]
+	var cast := []
+	for i in people.size():
+		var n := spawn_npc("civilian", center + spots[i % spots.size()])
+		n.story_id = "street:" + str(ev.get("id", ""))
+		n.npc_name = str(people[i].get("name", "Stranger"))
+		n.look = CharacterLook.random_look(rng, str(people[i].get("style", "civilian")))
+		n.sprite.set_look(n.look)
+		n.name_label.text = n.npc_name + ("\n<%s>" % str(ev.get("title", "")).to_upper() if i == 0 else "")
+		n.refresh_prompt()
+		n.add_to_group("story_npc")
+		cast.append(n)
+	attach_marker(cast[0], "!", Stories.STREET_COLOR)
+	return cast
 
 
 ## Street events that turn violent.

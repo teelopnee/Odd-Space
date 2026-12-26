@@ -43,8 +43,17 @@ func _run() -> void:
 	print("VOICE: %d civilians, player %s" % [npcs.size(), player != null])
 	if npcs.is_empty() or player == null:
 		return
+	# Two people with the player between them, somewhere without a wall or a crate in the line of sight.
 	var a = npcs[0]
-	var b = npcs[1] if npcs.size() > 1 else npcs[0]
+	for n in npcs:
+		var from: Vector3 = n.global_position + Vector3(-1.5, 1.0, 0.5)
+		var ray := PhysicsRayQueryParameters3D.create(from, n.global_position + Vector3(1.5, 1.0, 0), 1)
+		ray.hit_from_inside = true
+		if n.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			a = n
+			break
+	npcs.erase(a)
+	var b = npcs[0] if not npcs.is_empty() else a
 	player.global_position = a.global_position + Vector3(1.5, 0, 0)
 	b.global_position = a.global_position + Vector3(-1.5, 0, 0.5)
 	var rng := RandomNumberGenerator.new()

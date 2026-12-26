@@ -6,6 +6,7 @@ extends SceneTree
 
 var _step := 0
 var _wait := 0
+var _physics_from := 0
 var _fails := 0
 var _last: Array = []  # [speaker, text, choices, callback]
 
@@ -33,8 +34,16 @@ func _process(_delta: float) -> bool:
 		2:
 			_approaches_start()
 			_step = 3
-			_wait = 200
+			_physics_from = Engine.get_physics_frames()
 		3:
+			# As long as the game itself gives them (npc.gd _approach_time = 9 s).
+			var came: bool = not _last.is_empty() and (_last[2] as Array).size() >= 2
+			if not came and Engine.get_physics_frames() - _physics_from < 9 * Engine.physics_ticks_per_second:
+				if not _last.is_empty():  # something else popped up meanwhile (the air bill)
+					_close()
+					_last = []
+				paused = false
+				return false
 			_approaches_check()
 			print("\nINTERACT-BACK TEST DONE - %d failures" % _fails)
 			quit(_fails)
@@ -148,7 +157,16 @@ func _approaches_start() -> void:
 	var kinds: Array = root.get_node("DataDB").counters.get("approach", {}).keys()
 	var npc = _fresh_npc()
 	_reset(npc)
-	player.global_position = npc.global_position + Vector3(4.0, 0, 0)
+	# About four metres away, somewhere they can walk to (it could be outside the map or inside a building).
+	var map: RID = player.get_world_3d().navigation_map
+	for off in [Vector3(4, 0, 0), Vector3(-4, 0, 0), Vector3(0, 0, 4), Vector3(0, 0, -4), Vector3(2.5, 0, 0), Vector3(0, 0, 2.5)]:
+		var way := NavigationServer3D.map_get_path(map, npc.global_position, npc.global_position + off, true)
+		if way.is_empty():
+			continue
+		var on: Vector3 = way[way.size() - 1]
+		player.global_position = Vector3(on.x, 0.1, on.z)
+		if ((on - npc.global_position - off) * Vector3(1, 0, 1)).length() < 0.5:
+			break
 	for e in get_nodes_in_group("enemy"):
 		e.hostile = false
 	npc._schedule_approach(kinds[0], 0.01)

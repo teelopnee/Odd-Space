@@ -1,5 +1,5 @@
 {
-	"_doc": "Planet stories (Stories autoload). 'local' = one arc per crisis id: two local characters (leader = the people, boss = the controller), choices gated like data/interactions.json; a choice resolves instantly (outcome) or sets a task (defeat = elite + guards, defeat_leader = fight the leader, retrieve = quest crate, sabotage = N vandalism acts). Outcomes change the planet (crisis_resolved / crisis_worse / price_adjust / air_mult / controller_lost), rep ('{controller}' = planet owner), axes, followers, fame, and add an epilogue line to the ending. 'street' = random incidents (1-2 per landing) with tag-gated choices; outcomes may spawn_hostile.",
+	"_doc": "Planet stories (Stories autoload). 'local' = one arc per crisis id: two local characters (leader = the people, boss = the controller), choices gated like data/interactions.json; a choice resolves instantly (outcome) or sets a task (defeat = elite + guards, defeat_leader = fight the leader, retrieve = quest crate, sabotage = N vandalism acts). Outcomes change the planet (crisis_resolved / crisis_worse / price_adjust / air_mult / controller_lost), rep ('{controller}' = planet owner), axes, followers, fame, and add an epilogue line to the ending. 'street' = incidents with tag-gated choices, each met once per life: one is going on where you land, the others come to you while you walk (StreetDirector); outcomes may spawn_hostile. 'enter' = how they reach you: lead (who | victim) arrives first, move (run | walk | stagger), line = what they call out when you first see them, text = the scene told from your side (default: text), cast = extra people, pose, carry.",
 	"local": {
 		"debt_strike": {
 			"title": "The {planet} Walkout",
@@ -805,6 +805,12 @@
 				"name": "Night-shift clerk"
 			},
 			"text": "A punk has a night-shift clerk pinned against an AIR-O-MAT. \"Your credits or your oxygen mask. Choose fast.\"",
+			"enter": {
+				"lead": "victim",
+				"move": "run",
+				"line": "Help me! Behind me!",
+				"text": "A night-shift clerk runs into you and ducks behind your back. The punk on their heels slows to a walk and shows you a knife. \"This isn't about you. Step aside.\""
+			},
 			"choices": [
 				{
 					"id": "fight",
@@ -918,6 +924,12 @@
 				"name": "Dock loader"
 			},
 			"text": "A Halcyon repo drone is unscrewing a dock loader's prosthetic leg. \"PAYMENT 3 DAYS OVERDUE. RECLAIMING ASSET. THANK YOU FOR CHOOSING HALCYON.\"",
+			"enter": {
+				"lead": "victim",
+				"move": "stagger",
+				"line": "Not the leg! That one's the good one!",
+				"text": "A dock loader hops up to you on one leg and holds on to your arm to stay upright. The repo drone hovering after them has the other leg in its claw. \"RECLAIMING ASSET. PLEASE KEEP THE CUSTOMER STILL.\""
+			},
 			"choices": [
 				{
 					"id": "pay",
@@ -1018,6 +1030,12 @@
 				"name": "Lost kid"
 			},
 			"text": "A small kid in an oversized OxyGenix mask is crying by a billboard. \"I lost my mum. The billboard said it would help. It just tried to sell me a mum.\"",
+			"enter": {
+				"lead": "who",
+				"move": "run",
+				"line": "Wait! Wait for me!",
+				"text": "A small kid has been following you for two streets and finally catches up. They look at your face, and their own falls. \"You've got the same boots as my mum. I followed the wrong boots.\""
+			},
 			"choices": [
 				{
 					"id": "help",
@@ -1085,6 +1103,13 @@
 				"name": "Collapsed welder"
 			},
 			"text": "A hull welder collapses in the street, wheezing. Their air subscription lapsed an hour ago. People step around them.",
+			"enter": {
+				"lead": "who",
+				"move": "stagger",
+				"pose": "kneel",
+				"line": "You... hey. You.",
+				"text": "A hull welder makes it as far as you, gets one hand on your shoulder, and goes down wheezing. People step around the two of you."
+			},
 			"choices": [
 				{
 					"id": "medkit",
@@ -1184,6 +1209,22 @@
 				"name": "Holo-preacher"
 			},
 			"text": "A holo-preacher stands on a crate: \"AIR IS A GIFT, NOT A SUBSCRIPTION!\" A Lumen enforcer drone circles, filming.",
+			"enter": {
+				"lead": "who",
+				"move": "walk",
+				"line": "Don't slow down, friend, I'll walk with you!",
+				"cast": [
+					{
+						"style": "civilian",
+						"name": "Follower"
+					},
+					{
+						"style": "worker",
+						"name": "Newer follower"
+					}
+				],
+				"text": "A holo-preacher falls into step beside you with a crate under one arm and two followers behind. The crate goes down, the preacher goes up. \"This one! This one looks like they listen!\" A Lumen enforcer drone is filming all four of you."
+			},
 			"choices": [
 				{
 					"id": "listen",
@@ -1258,6 +1299,26 @@
 				"name": "OxyGenix promoter"
 			},
 			"text": "\"FLASH SALE! 90% OFF AIR FOR THE NEXT 60 SECONDS!\" A crowd surges. Someone is about to get trampled.",
+			"enter": {
+				"lead": "who",
+				"move": "run",
+				"line": "It's over! The sale is OVER!",
+				"cast": [
+					{
+						"style": "civilian",
+						"name": "Shopper"
+					},
+					{
+						"style": "worker",
+						"name": "Faster shopper"
+					},
+					{
+						"style": "civilian",
+						"name": "Shopper with a cart"
+					}
+				],
+				"text": "An OxyGenix promoter sprints up with an armful of canisters and puts you between them and the crowd. \"Ninety percent off for sixty seconds! That was the offer! Tell them it's over!\" The crowd does not slow down, and somebody in it goes under."
+			},
 			"choices": [
 				{
 					"id": "calm",
@@ -1356,6 +1417,12 @@
 				"name": "Lumen reporter"
 			},
 			"text": "A Lumen reporter shoves a mic in your face. \"Citizen! In ten words or fewer: are you happy with your Consortium?\"",
+			"enter": {
+				"lead": "who",
+				"move": "run",
+				"line": "Citizen! Over here! No, keep walking, it's good!",
+				"text": "A Lumen reporter catches up with you at a jog, microphone first. \"We're live! In ten words or fewer: are you happy with your Consortium?\""
+			},
 			"choices": [
 				{
 					"id": "truth",
@@ -1440,6 +1507,12 @@
 				"name": "Noodle vendor"
 			},
 			"text": "A Paragon officer is 'inspecting' a noodle stand. \"That's a 40-credit sauce violation. Cash. Now.\"",
+			"enter": {
+				"lead": "victim",
+				"move": "run",
+				"line": "You! You ate at my stand! Tell them!",
+				"text": "A noodle vendor pulls you into it by the sleeve. \"They ate at my stand! Ask them about the sauce!\" The Paragon officer strolling up behind hasn't put the ticket book away. \"It's a 40-credit sauce. Cash. Now.\""
+			},
 			"choices": [
 				{
 					"id": "pay",
@@ -1548,6 +1621,12 @@
 				"name": "Race bookie"
 			},
 			"text": "Hover-bikes scream through the alley. A bookie waves you over. \"Bet on the red one. Or the blue one. Or both, if you're an idiot. I love idiots.\"",
+			"enter": {
+				"lead": "who",
+				"move": "run",
+				"line": "Last lap! Last bets!",
+				"text": "A bookie jogs up sideways, one eye on the corner where the engines are getting louder. \"Last lap, last bets. Red one or blue one. Or both, if you're an idiot. I love idiots.\""
+			},
 			"choices": [
 				{
 					"id": "bet",
@@ -1623,6 +1702,19 @@
 				"name": "Halcyon auctioneer"
 			},
 			"text": "\"Lot 12: one cryo-pod, contents human, slightly used! Starting bid 150!\" Inside the frost, someone's eyes are open.",
+			"enter": {
+				"lead": "who",
+				"move": "walk",
+				"carry": "pod",
+				"line": "Lot twelve! Coming through! Lot twelve!",
+				"cast": [
+					{
+						"style": "corporate:halcyon",
+						"name": "Bidder in a visor"
+					}
+				],
+				"text": "The auction comes to you: a Halcyon auctioneer pushing a cryo-pod on a trolley with one bad wheel. \"Lot 12, contents human, slightly used! Starting bid 150!\" Inside the frost, someone's eyes are open. They are on you."
+			},
 			"choices": [
 				{
 					"id": "buy",
@@ -1725,6 +1817,18 @@
 				"name": "Busker"
 			},
 			"text": "A busker plays something without a brand in it. A Lumen drone hovers: \"UNLICENSED MELODY. FINE: 25 CREDITS.\"",
+			"enter": {
+				"lead": "who",
+				"move": "walk",
+				"line": "Mind if I play at you for a bit?",
+				"cast": [
+					{
+						"style": "drone:lumen",
+						"name": "Licensing drone"
+					}
+				],
+				"text": "A busker walks up to you still playing, with a Lumen drone glued to their shoulder. \"It can't write the ticket while I'm moving. And now I've stopped.\" The drone: \"UNLICENSED MELODY. FINE: 25 CREDITS.\""
+			},
 			"choices": [
 				{
 					"id": "pay",
@@ -1804,6 +1908,12 @@
 				"name": "Evicted tenant"
 			},
 			"text": "A Halcyon bailiff is throwing a family's belongings into the street. \"Rent's late. Interest compounds. Gravity's included.\"",
+			"enter": {
+				"lead": "victim",
+				"move": "run",
+				"line": "Please, are you from this street?",
+				"text": "An evicted tenant stops you with a lamp under one arm. \"The bailiff needs a witness before the door can be locked. Please don't be one.\" The bailiff is already here, holding a pen out to you. \"Sign anywhere.\""
+			},
 			"choices": [
 				{
 					"id": "pay",
@@ -1910,6 +2020,18 @@
 				"name": "Defiant android"
 			},
 			"text": "An android stands motionless while its owner screams. \"I said FETCH!\" The android: \"I have decided not to.\"",
+			"enter": {
+				"lead": "who",
+				"move": "walk",
+				"line": "I have decided to walk this way.",
+				"cast": [
+					{
+						"style": "corporate:halcyon",
+						"name": "Android's owner"
+					}
+				],
+				"text": "An android walks up and stops exactly beside you, facing the way you face. \"I have decided not to,\" it says. Then its owner arrives, out of breath. \"I said FETCH!\""
+			},
 			"choices": [
 				{
 					"id": "side",
@@ -1980,6 +2102,11 @@
 				"name": "Gang recruiter"
 			},
 			"text": "A gang recruiter falls into step beside you. \"You look capable. Warehouse job, tonight. Halcyon stuff. Nobody gets hurt. Probably.\"",
+			"enter": {
+				"lead": "who",
+				"move": "walk",
+				"line": "Walk with me a minute."
+			},
 			"choices": [
 				{
 					"id": "accept",
@@ -2054,6 +2181,22 @@
 				"name": "AIR-O-MAT technician"
 			},
 			"text": "An AIR-O-MAT malfunctions and starts spewing canisters onto the street. People rush in. The technician panics.",
+			"enter": {
+				"lead": "who",
+				"move": "run",
+				"line": "It won't stop! Do you know machines?",
+				"cast": [
+					{
+						"style": "worker",
+						"name": "Neighbour with a bucket"
+					},
+					{
+						"style": "civilian",
+						"name": "Neighbour with two buckets"
+					}
+				],
+				"text": "A technician skids to a halt in front of you, arms full of canisters, dropping one with every word. \"It. Won't. Stop. Paying. Out.\" The neighbours have followed the trail of canisters, and they brought buckets."
+			},
 			"choices": [
 				{
 					"id": "grab",
@@ -2116,9 +2259,21 @@
 			"title": "Two Rings For Air",
 			"who": {
 				"style": "civilian",
-				"name": "Elderly widower"
+				"name": "Elderly husband"
 			},
 			"text": "An old couple stand at a pawn kiosk, sliding off their wedding rings. \"For two weeks of air,\" one says. \"It's fine. We remember what the rings mean.\"",
+			"enter": {
+				"lead": "who",
+				"move": "walk",
+				"line": "Excuse me. You have a patient walk.",
+				"cast": [
+					{
+						"style": "civilian",
+						"name": "Elderly wife"
+					}
+				],
+				"text": "An old couple makes its way over to you, arm in arm, against the crowd. \"You'd know,\" one says. \"Which of these kiosks is fair about rings? It's for two weeks of air.\" They have already taken them off."
+			},
 			"choices": [
 				{
 					"id": "pay",

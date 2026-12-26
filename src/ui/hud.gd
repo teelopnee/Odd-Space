@@ -237,7 +237,7 @@ func cinematic(on: bool) -> void:
 	for c in root.get_children():
 		if c in [_bar_top, _bar_bottom, _card, _modal, _comm_panel, _toasts] or c is ColorRect:
 			continue
-		c.visible = not on if c != _target_panel and c != _witness_label and c != _prompt_btn else false
+		c.visible = not on if not c in [_target_panel, _witness_label, _prompt_btn, _tip_panel] else false
 	if not on:
 		_touch_root.visible = touch_enabled()
 		_refresh_status()
@@ -861,7 +861,7 @@ func _process(delta: float) -> void:
 	_update_witness_alert()
 	if _tip_panel and (_tip_time > 0.0 or not _tip_queue.is_empty()):
 		# Tips wait while a dialogue or menu is open - otherwise they expire unseen.
-		var blocked: bool = _dialogue_open or (_modal != null and _modal.visible)
+		var blocked: bool = _dialogue_open or cinematic_on or (_modal != null and _modal.visible)
 		_tip_panel.visible = not blocked and _tip_time > 0.0
 		if not blocked:
 			if _tip_time <= 0.0:

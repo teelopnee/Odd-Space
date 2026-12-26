@@ -7,6 +7,7 @@ var planet: Dictionary = {}
 var env_layer: Dictionary = {}
 var crisis_layer: Dictionary = {}
 var anomaly_layer: Dictionary = {}
+var street: StreetDirector
 
 
 func _setup() -> void:
@@ -107,6 +108,9 @@ func _post_build() -> void:
 	_ambient_life()
 	Stories.begin_visit(planet.get("id", ""))
 	refresh_quests()
+	street = StreetDirector.new()
+	street.level = self
+	add_child(street)
 	_landing()
 
 

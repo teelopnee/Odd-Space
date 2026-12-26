@@ -199,7 +199,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				var to := (_player.global_position - global_position) * Vector3(1, 0, 1)
 				if to.length() > 1.8:
-					move = to.normalized()
+					move = _walk_to(_player.global_position, delta)
 				else:
 					_arrive_and_talk()
 		"follow":
@@ -209,8 +209,12 @@ func _physics_process(delta: float) -> void:
 			else:
 				var to2 := (_player.global_position - global_position) * Vector3(1, 0, 1)
 				if to2.length() > 2.6:
-					move = to2.normalized()
+					move = _walk_to(_player.global_position, delta)
+		"errand":
+			move = _errand_step(delta)
 	var speed := 4.2 if state == "flee" else (2.8 if state in ["approach", "follow"] else 1.4)
+	if state == "errand":
+		speed = _errand_speed
 	velocity.x = move.x * speed * step
 	velocity.z = move.z * speed * step
 	# On the ground: no downward push (floor_snap keeps them down). Pushing into the floor made every
@@ -234,7 +238,7 @@ func _physics_process(delta: float) -> void:
 		sprite.set_facing(_partner.global_position - global_position)
 	elif _player != null and global_position.distance_to(_player.global_position) < 3.5:
 		sprite.set_facing(_player.global_position - global_position)
-	if state == "flee":
+	if state == "flee" or (state == "errand" and _errand_speed > 3.5 and move != Vector3.ZERO):
 		sprite.play("run")
 	elif move.length() > 0.1:
 		sprite.play("walk")
@@ -310,6 +314,8 @@ func _activity_anim() -> String:
 			return "talk" if fmod(_act_time, 7.0) < 2.0 else "idle"
 		"kneel":
 			return "surrender"
+		"plead":
+			return "talk"
 	return "idle"
 
 
@@ -409,6 +415,10 @@ func on_report_finished() -> void:
 ## Witness contract: friends and people you've bought won't pick up the phone.
 func will_report() -> bool:
 	return not loyal and attitude < 45
+
+
+func refresh_prompt() -> void:
+	_update_prompt()
 
 
 func _update_prompt() -> void:
@@ -1253,6 +1263,113 @@ func _give_favour() -> void:
 
 
 ## A story/street character's part is over: drop the marker and go back to normal life.
+# --- On the move: street events that come to you (StreetDirector) ---------------------------------
+## state "errand": walk or run along the navmesh to somebody, or off the stage for good.
+
+signal errand_done
+
+const ERRAND_SPEED := {"walk": 2.7, "stagger": 2.2, "run": 4.6}
+var _errand_to: Node3D = null      ## who they're heading for; null = a fixed spot
+var _errand_spot := Vector3.ZERO
+var _errand_gap := 2.0
+var _errand_speed := 2.7
+var _errand_hold := false
+var _errand_leave := false
+var _way := PackedVector3Array()
+var _way_i := 0
+var _way_think := 0.0
+var _way_side := 0.0
+var _way_seen_at := Vector3.INF  # to notice being stuck
+
+
+## Go to somebody and stop `gap` metres short of them.
+func start_errand(to: Node3D, gap: float, how: String) -> void:
+	end_activity()
+	state = "errand"
+	_errand_to = to
+	_errand_gap = gap
+	_errand_speed = float(ERRAND_SPEED.get(how, 2.7))
+	_errand_leave = false
+	_way_think = 0.0
+	_way_seen_at = Vector3.INF
+	collision_mask = 1  # walls and props only: they squeeze past people
+
+
+## Walk off and disappear once nobody is looking.
+func leave_stage(spot: Vector3, how: String = "walk") -> void:
+	if state == "dead":
+		return
+	name_label.text = npc_name  # it's over: no more event title over their head
+	start_errand(null, 0.8, how)
+	_errand_spot = spot
+	_errand_leave = true
+
+
+func hold_errand(on: bool) -> void:
+	_errand_hold = on
+
+
+func _errand_step(delta: float) -> Vector3:
+	if _errand_to != null and not is_instance_valid(_errand_to):
+		_end_errand()
+		return Vector3.ZERO
+	if _errand_leave and ViewLod.off_screen(global_position):
+		queue_free()
+		return Vector3.ZERO
+	if _errand_hold:
+		return Vector3.ZERO
+	var goal := _errand_to.global_position if _errand_to != null else _errand_spot
+	var left := (goal - global_position) * Vector3(1, 0, 1)
+	if left.length() <= _errand_gap:
+		_end_errand()
+		return Vector3.ZERO
+	return _walk_to(goal, delta)
+
+
+## Which way to step to get to `goal`, around walls and props (anyone who comes to you uses this:
+## walking in a straight line got people stuck on the first crate).
+func _walk_to(goal: Vector3, delta: float) -> Vector3:
+	_way_think -= delta
+	if _way_think <= 0.0:
+		_way_think = 0.6
+		# Hardly moved since the last look: something is in the way, step around it.
+		_way_side = (1.0 if _rng.randf() < 0.5 else -1.0) if global_position.distance_to(_way_seen_at) < 0.35 else 0.0
+		_way_seen_at = global_position
+		_way = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, goal, true)
+		_way_i = 1
+	var next := goal
+	while _way_i < _way.size():
+		next = _way[_way_i]
+		if ((next - global_position) * Vector3(1, 0, 1)).length() > 0.45:
+			break
+		_way_i += 1
+	var dir := ((next - global_position) * Vector3(1, 0, 1)).normalized()
+	return dir.rotated(Vector3.UP, _way_side * 1.1) if _way_side != 0.0 else dir
+
+
+func _end_errand() -> void:
+	state = "idle"
+	collision_mask = 7
+	_home = global_position
+	_wander_target = _home
+	_timer = 2.0
+	if _errand_leave:
+		queue_free()
+		return
+	if _errand_to != null and is_instance_valid(_errand_to):
+		sprite.set_facing(_errand_to.global_position - global_position)
+	errand_done.emit()
+
+
+## In the middle of a scene: stay put, looking at you, instead of wandering off or sitting down.
+func stand_by(pose: String, t: float) -> void:
+	end_activity()
+	activity = pose
+	_act_target = global_position
+	_act_time = t
+	_act_face = (_player.global_position - global_position) * Vector3(1, 0, 1) if _player and is_instance_valid(_player) else Vector3.BACK
+
+
 func story_left(sid: String) -> void:
 	if story_id != sid:
 		return

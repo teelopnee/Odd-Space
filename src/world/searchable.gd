@@ -255,9 +255,9 @@ func _shake() -> void:
 
 ## Used props go dark and change shape, so you can tell from across the street.
 func _look_used(animated: bool) -> void:
-	var m := get_node_or_null("QuestMarker")
-	if m:
-		m.queue_free()
+	for c in get_children():  # a clue's marker and its light beam
+		if c.name == "QuestMarker" or c is MeshInstance3D:
+			c.queue_free()
 	var meshes: Array[MeshInstance3D] = []
 	var lights: Array[Light3D] = []
 	for p in parts:
