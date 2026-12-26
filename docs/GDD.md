@@ -57,7 +57,7 @@
 ## 3c. Every run is different (v0.3)
 - **Start choice**: thaw out of cryo in Lot 47 (classic prologue) *or* be a native of any generated
   world in this universe (hometown rep +12 with its owners, +40 cr, start on the pad, no prologue).
-- **Universe seed**: one number = 7 worlds + the whole saga. Shown/typed in the creator, shareable.
+- **Universe seed**: one number = 5 worlds + the whole saga. Shown/typed in the creator, shareable.
 - **Look**: 36 chibi body/outfit/hair variants x free palette (skin, hair, eyes, outfit, neon), live
   8-way turntable. NPCs/enemies/crew/saga cast all roll their own looks (faction uniforms for corp staff).
 - **Saga** (procedural main story): antagonist (absurd corporate title + scheme), ally (job, traits,

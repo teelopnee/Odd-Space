@@ -431,7 +431,7 @@ func _apply_seed_text() -> void:
 func _set_seed(value: int) -> void:
 	_seed = absi(value)
 	_seed_edit.text = str(_seed)
-	_galaxy = PlanetGenerator.generate_galaxy(_seed, 7)
+	_galaxy = PlanetGenerator.generate_galaxy(_seed, PlanetGenerator.GALAXY_SIZE)
 	var keep := _start_option.selected
 	_start_option.clear()
 	_start_option.add_item("THAWED - wake up as cryo-collateral in Cold Storage Lot 47")
@@ -497,7 +497,7 @@ func _update_preview() -> void:
 	var story_set := _selected.duplicate()
 	story_set["age_years"] = _age
 	text += "\n\n[i]%s[/i]" % Origin.origin_story(story_set)
-	text += "\n[color=#9a7dff]Universe #%d: 7 worlds, one saga nobody else will ever play. Share the number to share the universe.[/color]" % _seed
+	text += "\n[color=#9a7dff]Universe #%d: %d worlds, one saga nobody else will ever play. Share the number to share the universe.[/color]" % [_seed, PlanetGenerator.GALAXY_SIZE]
 	_preview.text = text
 
 

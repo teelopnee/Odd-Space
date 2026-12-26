@@ -182,7 +182,8 @@ func _new_life() -> void:
 	var age: int = origin.random_age(tags.age, _arng)
 	var look: Dictionary = load("res://src/core/character_look.gd").call("random_look", _arng, "hero")
 	var universe := 100000 + _life * 7919
-	var galaxy: Array = load("res://src/core/planet_generator.gd").call("generate_galaxy", universe, 7)
+	var generator: Script = load("res://src/core/planet_generator.gd")
+	var galaxy: Array = generator.call("generate_galaxy", universe, generator.get_script_constant_map()["GALAXY_SIZE"])
 	var start: String = "" if _arng.randf() < 0.4 else str(galaxy[_arng.randi() % galaxy.size()].id)
 	game.new_game("Life %d" % _life, tags, universe, look, start, age)
 	print(">>> LIFE %d: %s (%s)  start: %s" % [_life, origin.persona_line(), tags.motivation + "/" + tags.secret, "cryo" if start == "" else start])

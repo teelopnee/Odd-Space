@@ -89,7 +89,7 @@ func new_game(p_name: String, p_tags: Dictionary, seed_value: int = -1, look: Di
 	Arsenal.start_kit(tags)
 	FirstDay.start()
 	hp = max_hp()
-	galaxy = PlanetGenerator.generate_galaxy(world_seed, 7)
+	galaxy = PlanetGenerator.generate_galaxy(world_seed, PlanetGenerator.GALAXY_SIZE)
 	location_id = "station_lot47"
 	location_name = "Cold Storage Lot 47"
 	if start_planet_id != "":

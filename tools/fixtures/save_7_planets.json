@@ -1,0 +1,516 @@
+{
+	"causality": {
+		"nodes": []
+	},
+	"crew": {
+		"members": {},
+		"mutiny": [],
+		"order": []
+	},
+	"encounters": {
+		"forced": "",
+		"history": []
+	},
+	"factions": {
+		"bounty": {
+			"gristle": 0,
+			"halcyon": 0,
+			"lumen": 0,
+			"oxy": 0,
+			"paragon": 0
+		},
+		"rep": {
+			"gristle": 0,
+			"halcyon": -10,
+			"lumen": 0,
+			"oxy": 0,
+			"paragon": -10
+		}
+	},
+	"flawperk": {
+		"counts": {},
+		"declines": {}
+	},
+	"game": {
+		"age": 28,
+		"air_debt": 40,
+		"credits": 90,
+		"current_planet": {},
+		"flags": {
+			"cynic": true,
+			"equip": {
+				"melee": "baton",
+				"ranged": "sidearm"
+			},
+			"first_day": [],
+			"goal": "sibling",
+			"medic": true,
+			"sleeper": true,
+			"weapons": {
+				"melee": [
+					"pipe",
+					"baton"
+				],
+				"ranged": [
+					"sidearm"
+				]
+			}
+		},
+		"flaws": [],
+		"galaxy": [
+			{
+				"air_mult": 1.0,
+				"anomaly": "ad_ghosts",
+				"controller": "",
+				"crisis": "paste_recall",
+				"difficulty": 1,
+				"environment": "neon_sprawl",
+				"id": "planet_0_82560",
+				"map_pos": [
+					0.108322386230741,
+					0.538354158401489
+				],
+				"name": "Pexarmos 'Equity Falls'",
+				"seed": 649782560,
+				"visited": true
+			},
+			{
+				"air_mult": 1.2,
+				"anomaly": "polite_bugs",
+				"controller": "gristle",
+				"crisis": "paste_recall",
+				"difficulty": 1,
+				"environment": "rust_canyon",
+				"id": "planet_1_52088",
+				"map_pos": [
+					0.221932103591306,
+					0.655557692050934
+				],
+				"name": "Oruexsar 'Overdraft Point'",
+				"seed": 1636152088,
+				"visited": true
+			},
+			{
+				"air_mult": 0.9,
+				"anomaly": "ad_ghosts",
+				"controller": "gristle",
+				"crisis": "paste_recall",
+				"difficulty": 1,
+				"environment": "ad_desert",
+				"id": "planet_2_53122",
+				"map_pos": [
+					0.352541639336518,
+					0.659220397472382
+				],
+				"name": "Pexevex-76",
+				"seed": 3286153122,
+				"visited": true
+			},
+			{
+				"air_mult": 1.1,
+				"anomaly": "gravity_hiccups",
+				"controller": "gristle",
+				"crisis": "paste_recall",
+				"difficulty": 2,
+				"environment": "crystal_moon",
+				"id": "planet_3_18981",
+				"map_pos": [
+					0.480951946228743,
+					0.565179526805878
+				],
+				"name": "Ariaka 'Overdraft Point'",
+				"seed": 2025618981,
+				"visited": true
+			},
+			{
+				"air_mult": 3.2,
+				"anomaly": "sentient_fog",
+				"controller": "oxy",
+				"crisis": "air_bubble",
+				"difficulty": 2,
+				"environment": "toxic_swamp",
+				"id": "planet_4_34457",
+				"map_pos": [
+					0.640820310584136,
+					0.385336667299271
+				],
+				"name": "Nymoka 'Brand Haven'",
+				"seed": 3104034457,
+				"visited": false
+			},
+			{
+				"air_mult": 0.9,
+				"anomaly": "polite_bugs",
+				"controller": "halcyon",
+				"crisis": "debt_strike",
+				"difficulty": 3,
+				"environment": "ad_desert",
+				"id": "planet_5_84344",
+				"map_pos": [
+					0.768463777644294,
+					0.745751023292542
+				],
+				"name": "Pexamos 'Lettuce Prospect'",
+				"seed": 1459784344,
+				"visited": false
+			},
+			{
+				"air_mult": 1.0,
+				"anomaly": "polite_bugs",
+				"controller": "gristle",
+				"crisis": "paste_recall",
+				"difficulty": 3,
+				"environment": "neon_sprawl",
+				"id": "planet_6_90407",
+				"map_pos": [
+					0.935489281479801,
+					0.610405921936035
+				],
+				"name": "Draisria 'Dividend Bay'",
+				"seed": 3467490407,
+				"visited": false
+			}
+		],
+		"hp": 105.0,
+		"inventory": {
+			"medkit": 3,
+			"old_receipt": 1,
+			"scrap": 2
+		},
+		"location_id": "odd_duck",
+		"location_name": "The Odd Duck",
+		"look": {},
+		"perks": [],
+		"play_time": 0.0,
+		"player_name": "Old Timer",
+		"skill_points": 0,
+		"stats": {
+			"tag:cynic": {
+				"mul": {
+					"bribe_mult": -0.05,
+					"witness_time_mult": 0.05
+				}
+			},
+			"tag:find_sibling": {
+				"mul": {
+					"crew_approval_mult": 0.2
+				}
+			},
+			"tag:gig_worker": {
+				"mul": {
+					"move_speed": 0.08,
+					"roll_cooldown": -0.1
+				}
+			},
+			"tag:sleeper_agent": {
+				"add": {
+					"accuracy": 0.05,
+					"damage": 3.0
+				},
+				"mul": {
+					"crew_approval_mult": -0.1
+				}
+			},
+			"tag:street_medic": {
+				"add": {
+					"max_hp": 5.0
+				}
+			},
+			"tag:young": {
+				"mul": {
+					"move_speed": 0.05
+				}
+			}
+		},
+		"tags": {
+			"age": "young",
+			"background": "street_medic",
+			"class": "gig_worker",
+			"motivation": "find_sibling",
+			"personality": "cynic",
+			"secret": "sleeper_agent"
+		},
+		"world_seed": 4321
+	},
+	"saga": {
+		"axes": {
+			"greed": 0.0,
+			"mercy": 0.0,
+			"order": 0.0,
+			"truth": 0.0
+		},
+		"beats": [
+			{
+				"act": 1.0,
+				"id": "contact",
+				"intro": "QUACK intercepts a coded ping. \"Someone named {ally} - a {ally_job} - knows about {macguffin}. They're on {planet}. Sounds like a trap. I love traps.\"",
+				"planet": "planet_1_52088",
+				"status": "active",
+				"talk": "{ally} pulls you behind a noodle stand. \"{antagonist}, {antagonist_title} at {faction}, plans to {scheme}. They need {macguffin}. We need to get there first. Start with {clue} - it was dumped on {next_planet}.\"",
+				"title": "A Signal in the Static",
+				"type": "talk",
+				"who": "ally"
+			},
+			{
+				"act": 1.0,
+				"done": "You crack {clue} open. A name falls out: {lieutenant}, {antagonist}'s fixer.",
+				"id": "clue",
+				"intro": "{clue} is somewhere on {planet}, guarded by people who get paid not to ask questions.",
+				"item": "clue",
+				"planet": "planet_6_90407",
+				"status": "locked",
+				"title": "Follow the Paper Trail",
+				"type": "retrieve"
+			},
+			{
+				"act": 2.0,
+				"id": "personal",
+				"intro": "{personal_intro}",
+				"planet": "planet_2_53122",
+				"status": "locked",
+				"talk": "{personal_met}",
+				"title": "Unfinished Business",
+				"type": "talk",
+				"who": "personal"
+			},
+			{
+				"act": 2.0,
+				"done": "{lieutenant} drops a vault key with the {faction} logo. It's warm. Ugh.",
+				"id": "lieutenant",
+				"intro": "{lieutenant} runs {antagonist}'s dirty work out of {planet}. They won't come quietly.",
+				"planet": "planet_0_82560",
+				"status": "locked",
+				"title": "The Fixer",
+				"type": "defeat",
+				"who": "lieutenant"
+			},
+			{
+				"act": 2.0,
+				"done": "You hold {macguffin} - {macguffin_desc}. Every Consortium scanner in the sector just blinked.",
+				"id": "macguffin",
+				"intro": "{macguffin} is stored on {planet}. Security is 'premium tier'.",
+				"item": "macguffin",
+				"planet": "planet_0_82560",
+				"status": "locked",
+				"title": "Hostile Acquisition",
+				"type": "retrieve"
+			},
+			{
+				"act": 3.0,
+				"id": "twist",
+				"intro": "{ally} wants to meet on {planet}. \"Bring {macguffin}. Come alone. Well, bring the duck.\"",
+				"planet": "planet_5_84344",
+				"status": "locked",
+				"talk": "{twist}",
+				"title": "The Fine Print",
+				"type": "talk",
+				"who": "ally"
+			},
+			{
+				"act": 3.0,
+				"done": "{antagonist} is down. {macguffin} hums in your hands. The whole Sprawl is watching the Lumen feed.",
+				"id": "finale",
+				"intro": "{antagonist} is on {planet}, preparing to {scheme}. This ends now. Probably expensively.",
+				"planet": "planet_3_18981",
+				"status": "locked",
+				"title": "Hostile Takeover",
+				"type": "defeat",
+				"who": "antagonist"
+			}
+		],
+		"cast": {
+			"ally": "p1_71008",
+			"antagonist": "p0_19765",
+			"lieutenant": "p2_24861",
+			"personal": "p3_38029"
+		},
+		"ending": "",
+		"ending_title": "",
+		"index": 0,
+		"journal": [
+			{
+				"text": "QUACK intercepts a coded ping. \"Someone named Ines 'Two-Bit' Mbeki - a holo-preacher - knows about the Lumen Raw Archive. They're on Oruexsar 'Overdraft Point'. Sounds like a trap. I love traps.\"",
+				"time": 0.0,
+				"title": "A Signal in the Static",
+				"where": "Cold Storage Lot 47"
+			}
+		],
+		"personas": {
+			"p0_19765": {
+				"faction": "gristle",
+				"first": "Cleo",
+				"id": "p0_19765",
+				"job": "smuggler",
+				"look": {
+					"colors": {
+						"accent": "#c8a060",
+						"boots": "#5a3a22",
+						"cap": "#c8a060",
+						"coat": "#2a4a22",
+						"dark": "#1a1030",
+						"eyewhite": "#f4f4f0",
+						"flash": "#bff8ff",
+						"gear": "#4a5a3a",
+						"gloves": "#2e2a38",
+						"glow": "#7dff4a",
+						"hair": "#f0f0f0",
+						"iris": "#d02a2a",
+						"pants": "#3a3020",
+						"scarf": "#ffd23e",
+						"skin": "#d8b0ff",
+						"top": "#3a6a2a"
+					},
+					"variant": "h25"
+				},
+				"name": "Cleo 'Glitch' Achebe",
+				"planet": "planet_3_18981",
+				"quirk": "keeps a pet cactus named Collateral",
+				"role": "antagonist",
+				"traits": [
+					"cheerfully nihilistic",
+					"flamboyant"
+				]
+			},
+			"p1_71008": {
+				"faction": "",
+				"first": "Ines",
+				"id": "p1_71008",
+				"job": "holo-preacher",
+				"look": {
+					"colors": {
+						"accent": "#c8a060",
+						"boots": "#5a3a22",
+						"cap": "#24242e",
+						"coat": "#7dff4a",
+						"dark": "#1a1030",
+						"eyewhite": "#f4f4f0",
+						"flash": "#bff8ff",
+						"gear": "#4a4a52",
+						"gloves": "#3a2434",
+						"glow": "#3ee6ff",
+						"hair": "#f0f0f0",
+						"iris": "#2ab0c0",
+						"pants": "#40404a",
+						"scarf": "#ff3ec8",
+						"skin": "#5a3222",
+						"top": "#1e2838"
+					},
+					"variant": "h05"
+				},
+				"name": "Ines 'Two-Bit' Mbeki",
+				"planet": "planet_1_52088",
+				"quirk": "wears sunglasses at night, indoors, in space",
+				"role": "ally",
+				"traits": [
+					"paranoid",
+					"blunt"
+				]
+			},
+			"p2_24861": {
+				"faction": "gristle",
+				"first": "Lula",
+				"id": "p2_24861",
+				"job": "drone whisperer",
+				"look": {
+					"colors": {
+						"accent": "#c8a060",
+						"boots": "#2a3a4a",
+						"cap": "#c8a060",
+						"coat": "#2a4a22",
+						"dark": "#1a1030",
+						"eyewhite": "#f4f4f0",
+						"flash": "#bff8ff",
+						"gear": "#4a5a3a",
+						"gloves": "#2a3a2e",
+						"glow": "#7dff4a",
+						"hair": "#1a1418",
+						"iris": "#2a8a4a",
+						"pants": "#3a3020",
+						"scarf": "#9a7dff",
+						"skin": "#7a4630",
+						"top": "#3a6a2a"
+					},
+					"variant": "h20"
+				},
+				"name": "Lula 'Two-Bit' Sato",
+				"planet": "planet_0_82560",
+				"quirk": "calls you 'kid' regardless of your age",
+				"role": "lieutenant",
+				"traits": [
+					"poetic",
+					"exhausted"
+				]
+			},
+			"p3_38029": {
+				"faction": "",
+				"first": "Vik",
+				"id": "p3_38029",
+				"job": "ad-dream editor",
+				"look": {
+					"colors": {
+						"accent": "#e8742a",
+						"boots": "#4a4a52",
+						"cap": "#e8742a",
+						"coat": "#ff5a5a",
+						"dark": "#1a1030",
+						"eyewhite": "#f4f4f0",
+						"flash": "#bff8ff",
+						"gear": "#7a7068",
+						"gloves": "#2a3a2e",
+						"glow": "#ff3ec8",
+						"hair": "#b8b8c0",
+						"iris": "#7a4a2a",
+						"pants": "#38302a",
+						"scarf": "#ffd23e",
+						"skin": "#f6c9a4",
+						"top": "#6a6a72"
+					},
+					"variant": "h06"
+				},
+				"name": "Vik 'Two-Bit' Vance",
+				"planet": "planet_2_53122",
+				"quirk": "refuses to say any brand name out loud",
+				"role": "sibling",
+				"traits": [
+					"poetic",
+					"blunt"
+				]
+			}
+		},
+		"seed": 4321,
+		"side": {},
+		"start_wealth": 1,
+		"state": {
+			"ally_fate": "unknown",
+			"ally_trust": 0,
+			"antagonist_fate": "untouched",
+			"evidence": 0,
+			"finale": "",
+			"intel": 0,
+			"lieutenant_fate": "unknown",
+			"personal": 0
+		},
+		"twist_choice": "",
+		"world": {
+			"antagonist_title": "Director of Narrative Compliance",
+			"clue": "a smuggler's ledger page",
+			"faction": "gristle",
+			"faction_name": "Gristle Nutrition Group",
+			"macguffin": "the Lumen Raw Archive",
+			"macguffin_desc": "every unedited broadcast Lumen ever buried, including the true ones",
+			"personal_finale_slide": "A cryo-pod hisses open. Same eyes as yours. \"You came,\" your sibling says. \"They told me nobody ever comes.\"",
+			"personal_finale_text": "Trade it for your sibling's freedom",
+			"personal_intro": "A cryo-manifest lists a pod sold the same day as yours. The name is {personal}. Last seen on {planet}.",
+			"personal_label": "your sibling",
+			"personal_met": "{personal} stares at you for a long time. \"They told me you were collateral. They told me you were dead.\" They hand you a tracking code: \"{antagonist} bought both our pods.\"",
+			"scheme": "buy the last free moon and bill its sunlight",
+			"twist": "Your sleeper trigger is {antagonist}'s company jingle. {ally} has been humming it to steer you all along."
+		}
+	},
+	"saved_at": "2026-12-26T13:53:23",
+	"stories": {
+		"local": {},
+		"street_done": {}
+	},
+	"version": 2
+}

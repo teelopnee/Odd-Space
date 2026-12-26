@@ -5,18 +5,23 @@ extends RefCounted
 ##   2. controller   (one of the 5 Consortium factions, or "lawless")
 ##   3. crisis       (economic situation: prices, air, enemy density)
 ##   4. anomaly      (local weirdness: gravity, fog, ad ghosts, reverse rain...)
-## Same seed -> same planet, so saves only need the dictionary below.
+## Same universe seed -> same planets. Saves store the finished dictionaries, so a save keeps the
+## worlds (and the number of worlds) it was made with even when the generator changes.
 
 const LAWLESS := ""
+const GALAXY_SIZE := 5  ## worlds per universe: few enough that no two share a biome or a crisis
 
 
-static func generate_galaxy(galaxy_seed: int, count: int) -> Array:
+static func generate_galaxy(galaxy_seed: int, count: int = GALAXY_SIZE) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = galaxy_seed
 	var out := []
 	var used_names := {}
+	var taken := {"environment": [], "crisis": [], "anomaly": []}
 	for i in count:
-		var p := generate(rng.randi(), i)
+		var p := generate(rng.randi(), i, taken)
+		for key in taken:
+			taken[key].append(p[key])
 		while used_names.has(p.name):
 			p.name += " II"
 		used_names[p.name] = true
@@ -28,13 +33,14 @@ static func generate_galaxy(galaxy_seed: int, count: int) -> Array:
 	return out
 
 
-static func generate(planet_seed: int, index: int = 0) -> Dictionary:
+## taken: layer ids already used in this universe ({"environment": [ids], "crisis": [ids], "anomaly": [ids]}).
+static func generate(planet_seed: int, index: int = 0, taken: Dictionary = {}) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = planet_seed
 	var data: Dictionary = DataDB.planets
-	var env: Dictionary = _pick(rng, data.get("environments", []))
-	var crisis: Dictionary = _pick(rng, data.get("crises", []))
-	var anomaly: Dictionary = _pick(rng, data.get("anomalies", []))
+	var env: Dictionary = _pick(rng, data.get("environments", []), taken.get("environment", []))
+	var crisis: Dictionary = _pick(rng, data.get("crises", []), taken.get("crisis", []))
+	var anomaly: Dictionary = _pick(rng, data.get("anomalies", []), taken.get("anomaly", []))
 	var controllers: Array = DataDB.faction_ids().duplicate()
 	controllers.append(LAWLESS)
 	var controller: String = controllers[rng.randi() % controllers.size()]
@@ -82,7 +88,11 @@ static func describe(planet: Dictionary) -> String:
 	]
 
 
-static func _pick(rng: RandomNumberGenerator, entries: Array) -> Dictionary:
+## Weighted pick that avoids the ids in `taken` until every entry has been used once.
+static func _pick(rng: RandomNumberGenerator, entries: Array, taken: Array = []) -> Dictionary:
+	var fresh := entries.filter(func(e): return not taken.has(e.get("id", "")))
+	if not fresh.is_empty():
+		entries = fresh
 	if entries.is_empty():
 		return {}
 	var weights := PackedFloat32Array()
