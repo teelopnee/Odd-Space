@@ -6,6 +6,12 @@
 		"pad": "People here notice what you do and remember it. Walk up to anyone and press Y to talk.",
 		"key": "People here notice what you do and remember it. Walk up to anyone and press F to talk."
 	},
+	"search": {
+		"title": "LOOK INSIDE THINGS",
+		"touch": "Most things on the street can be searched: tap the middle button. Loot, clues, animals, traps - and people who see you.",
+		"pad": "Most things on the street can be searched: press Y. Loot, clues, animals, traps - and people who see you.",
+		"key": "Most things on the street can be searched: press F. Loot, clues, animals, traps - and people who see you."
+	},
 	"combat": {
 		"title": "FIGHT SMART",
 		"touch": "MELEE when a foe is 3-9 m away = DASH STRIKE. ROLL through shots. Shooters stop to reload after each burst - that's your opening.",

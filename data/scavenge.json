@@ -1,0 +1,188 @@
+{
+  "_doc": "Street props you can search (src/world/searchable.gd). One press, a result within a second, no dialogue. kinds.<id>: char = map letter, name = how a clue calls it, prompt = button text, sfx, r = reach in metres, law = what it counts as when somebody sees you (consequences.json). finds = results; each is used once per life, then the prop only gives plain loot from 'plain'. A find has t (what happened) and one or more effects: item [id, count], cr [min, max], clue (marks another prop on this map as worth a visit), hurt (never kills), alarm (wakes foes nearby), animal (rat, roach, moth, crab, lizard: runs out), grub (a hostile one), who (the nearest person who can see you says this) + mood (their attitude change). Every kind needs at least one of: loot, clue, trap, animal, person.",
+  "kinds": {
+    "trash": {"char": "j", "name": "trash pile", "prompt": "Search the trash", "sfx": "roll", "finds": [
+      {"t": "Under the bags: a ration box, seal still good.", "item": ["paste_ration", 2]},
+      {"t": "Somebody threw out a coat with the pockets still full.", "cr": [9, 18]},
+      {"t": "Broken glass, right through the glove.", "hurt": 6},
+      {"t": "The bag moves. A rat goes over your boot and gone.", "animal": "rat", "item": ["scrap", 1]},
+      {"t": "A delivery note with a cross drawn on the back.", "clue": true},
+      {"t": "Half a toaster. The good half.", "item": ["scrap", 2]},
+      {"t": "You come up for a breath and you have company.", "who": "Left side's better. I did the right side this morning.", "mood": 4, "item": ["scrap", 1]},
+      {"t": "A blister pack, two pills left.", "item": ["antihistamine", 1]}
+    ]},
+    "car": {"char": "q", "name": "parked hovercar", "prompt": "Break into the car", "sfx": "shield_break", "r": 1.2, "law": "theft", "finds": [
+      {"t": "Glove box: gloves, and an envelope inside the left one.", "cr": [20, 38]},
+      {"t": "The alarm works. The whole block knows.", "alarm": true},
+      {"t": "Battery's still warm. Yours now.", "item": ["spare_battery", 1]},
+      {"t": "The navigator remembers its last stop.", "clue": true},
+      {"t": "The door lock bites back: anti-theft voltage.", "hurt": 9},
+      {"t": "Something was nesting in the back seat.", "animal": "lizard", "cr": [4, 9]},
+      {"t": "You are elbow-deep in the dashboard when someone stops walking.", "who": "That's not your car.", "mood": -10, "cr": [8, 14]}
+    ]},
+    "tree": {"char": "g", "name": "tree", "prompt": "Shake the tree", "sfx": "step", "finds": [
+      {"t": "A kid's drone drops out of the branches.", "item": ["spare_battery", 1]},
+      {"t": "Moths. All of the moths.", "animal": "moth"},
+      {"t": "A branch comes down with the leaves.", "hurt": 5},
+      {"t": "Ribbons tied round the trunk, all pointing one way.", "clue": true},
+      {"t": "A coin purse, hung up high where only a climber would look.", "cr": [10, 22]},
+      {"t": "Nothing falls. Somebody claps anyway.", "who": "My brother fell out of that one. Twice.", "mood": 5},
+      {"t": "Buried between the roots: a tin, wrapped twice.", "item": ["painkillers", 1]}
+    ]},
+    "bench": {"char": "w", "name": "bench", "prompt": "Feel under the bench", "sfx": "step", "finds": [
+      {"t": "Taped under the seat: a spare lockpick.", "item": ["lockpick", 1]},
+      {"t": "Coins between the slats. Years of them.", "cr": [6, 15]},
+      {"t": "Carved underneath: an arrow and yesterday's date.", "clue": true},
+      {"t": "A nail, pointing up.", "hurt": 4},
+      {"t": "A lizard was asleep in the warm spot.", "animal": "lizard"},
+      {"t": "Somebody waits politely for you to finish.", "who": "Lose something? I lose everything there.", "mood": 4},
+      {"t": "A forgotten lunch, still folded shut.", "item": ["paste_ration", 1]}
+    ]},
+    "vent": {"char": "v", "name": "steam vent", "prompt": "Reach into the vent", "sfx": "swing", "finds": [
+      {"t": "Your fingers close on a wallet. It is hot.", "cr": [14, 28]},
+      {"t": "The steam comes back early.", "hurt": 8},
+      {"t": "Roaches pour out of the grate and leave in all directions.", "animal": "roach", "item": ["scrap", 1]},
+      {"t": "Voices carry up the shaft: two people, one hiding place.", "clue": true},
+      {"t": "A filter housing. The metal is worth something.", "item": ["scrap", 3]},
+      {"t": "Someone watches you lie down in the road.", "who": "You all right down there?", "mood": 3},
+      {"t": "What lives down here is bigger than the grate. Was.", "grub": true}
+    ]},
+    "sign": {"char": "i", "name": "street sign", "prompt": "Climb the sign", "sfx": "step", "finds": [
+      {"t": "From up here you can see what the street hides.", "clue": true},
+      {"t": "Behind the plate: a courier's stash, never collected.", "item": ["medkit", 1]},
+      {"t": "The top blade turns. You do not.", "hurt": 7},
+      {"t": "Good view. Somebody down there disagrees.", "who": "Get down, the last one landed on my stall.", "mood": -3},
+      {"t": "A moth the size of a hand lets go of the lamp.", "animal": "moth"},
+      {"t": "You spot loose change on the ledge next door.", "cr": [7, 16]},
+      {"t": "A second look finds a second mark.", "clue": true}
+    ]},
+    "hologram": {"char": "h", "name": "hologram projector", "prompt": "Pull the hologram's plug", "sfx": "break", "r": 1.6, "law": "vandalism", "finds": [
+      {"t": "The figure folds up mid-smile. You keep the cell.", "item": ["spare_battery", 1]},
+      {"t": "The plug was live.", "hurt": 9},
+      {"t": "Without the light you can see what it stood on.", "clue": true},
+      {"t": "Moths lose their moon.", "animal": "moth", "item": ["scrap", 2]},
+      {"t": "The dancers stop. They are all looking at you.", "who": "We were dancing to that!", "mood": -8},
+      {"t": "Coins thrown at its feet. It never picked them up.", "cr": [15, 30]}
+    ]},
+    "crate": {"char": "=", "name": "crate", "prompt": "Pry open the crate", "sfx": "break", "law": "theft", "finds": [
+      {"t": "Straw, straw, medkit.", "item": ["medkit", 1]},
+      {"t": "Machine parts, oiled and wrapped.", "item": ["scrap", 3]},
+      {"t": "The lid was spring-loaded.", "hurt": 7},
+      {"t": "Something with too many legs signs for the delivery.", "animal": "crab"},
+      {"t": "Empty, but the shipping label has the next address.", "clue": true},
+      {"t": "A tracker blinks twice, then screams.", "alarm": true},
+      {"t": "The lid cracks louder than you wanted.", "who": "I didn't see that. Did you see that?", "mood": -4, "item": ["paste_ration", 1]},
+      {"t": "Tapes, forty of the same album.", "item": ["old_tape", 1]}
+    ]},
+    "ad": {"char": "A", "name": "holo-billboard", "prompt": "Rip out the billboard's cell", "sfx": "break", "law": "vandalism", "finds": [
+      {"t": "The slogan stutters and dies. The cell comes out clean.", "item": ["spare_battery", 1]},
+      {"t": "It had one more spark left in it.", "hurt": 8},
+      {"t": "Behind the panel, a maintenance worker's hidden tin.", "cr": [12, 26]},
+      {"t": "Copper. Good copper.", "item": ["scrap", 3]},
+      {"t": "Someone scratched directions into the back plate.", "clue": true},
+      {"t": "The light goes out over one very happy person.", "who": "Finally. I can sleep on that side again.", "mood": 9},
+      {"t": "It calls for help in four languages.", "alarm": true},
+      {"t": "Roaches, in the warm part behind the lamp.", "animal": "roach"}
+    ]},
+    "crystal": {"char": "c", "name": "crystal", "prompt": "Break off a crystal", "sfx": "parry", "finds": [
+      {"t": "It snaps clean and keeps glowing.", "item": ["crystal_shard", 2]},
+      {"t": "It rings, and your teeth ring with it.", "hurt": 6},
+      {"t": "Something is frozen inside: a coin, very old.", "item": ["pre_war_coin", 1]},
+      {"t": "A crab was wearing this one as a hat.", "animal": "crab", "item": ["crystal_shard", 1]},
+      {"t": "Its glow bends towards something buried.", "clue": true},
+      {"t": "The note carries further than you thought.", "alarm": true},
+      {"t": "You turn round with it still humming in your hand.", "who": "Can you hear it too? Good. Good.", "mood": 6, "item": ["crystal_shard", 1]},
+      {"t": "One splinter, sharp and bright.", "item": ["crystal_shard", 1]}
+    ]},
+    "rock": {"char": "r", "name": "boulder", "prompt": "Roll the rock over", "sfx": "land", "finds": [
+      {"t": "A dry hollow, and a bag somebody meant to come back for.", "cr": [16, 32]},
+      {"t": "It rolls the wrong way. Your foot was there.", "hurt": 6},
+      {"t": "A lizard gives you a look and leaves.", "animal": "lizard"},
+      {"t": "Scratches on the underside: a map, more or less.", "clue": true},
+      {"t": "That was not a rock's shadow. That was a grub.", "grub": true},
+      {"t": "Crystal in the seam underneath.", "item": ["crystal_shard", 1]},
+      {"t": "It took both arms and a bad word. You had an audience.", "who": "What did it ever do to you?", "mood": 3},
+      {"t": "A buried toolbox. The lid gave up years ago.", "item": ["scrap", 3]}
+    ]},
+    "mushroom": {"char": "u", "name": "giant mushroom", "prompt": "Cut the mushroom cap", "sfx": "slash", "finds": [
+      {"t": "Firm, blue, and it closes small cuts.", "item": ["spore_cap", 2]},
+      {"t": "A cloud of spores, straight into your face.", "hurt": 7},
+      {"t": "Moths were sleeping under it, wing to wing.", "animal": "moth"},
+      {"t": "The stalk is hollow and somebody knew it.", "cr": [12, 24]},
+      {"t": "The threads run underground, all to one place.", "clue": true},
+      {"t": "Under the cap, something wet unrolls.", "grub": true},
+      {"t": "A forager stops to check your work.", "who": "Not the red ring. You got a good one, that's fine.", "mood": 6, "item": ["spore_cap", 1]},
+      {"t": "Small, but it will do.", "item": ["spore_cap", 1]}
+    ]},
+    "tank": {"char": "t", "name": "storage tank", "prompt": "Tap the tank", "sfx": "melee_hit", "r": 1.2, "finds": [
+      {"t": "The tap comes off in your hand. Brass.", "item": ["scrap", 3]},
+      {"t": "Pressure. A great deal of pressure.", "hurt": 9},
+      {"t": "It sounds empty. It sounds like coins.", "cr": [18, 34]},
+      {"t": "Chalk marks: the night shift's private map.", "clue": true},
+      {"t": "Rats, living where the lining used to be.", "animal": "rat"},
+      {"t": "It booms like a drum across the yard.", "alarm": true},
+      {"t": "Somebody knocks back from the other side, then walks round.", "who": "Thought that was my cousin in there again.", "mood": 5}
+    ]},
+    "pipe": {"char": "p", "name": "pipe", "prompt": "Force the valve", "sfx": "charge", "finds": [
+      {"t": "A capsule shoots out: somebody's lost mail, prepaid.", "cr": [12, 25]},
+      {"t": "Boiling. Of course it was boiling.", "hurt": 8},
+      {"t": "A coupling, still in its grease.", "item": ["scrap", 2]},
+      {"t": "Roaches use it as a road. You blocked the road.", "animal": "roach"},
+      {"t": "Paint under the rust: an arrow and a number of steps.", "clue": true},
+      {"t": "The squeal turns heads.", "who": "Quarter turn left. No. Your other left.", "mood": 4, "item": ["scrap", 1]},
+      {"t": "Jammed with a rag. In the rag, bandages.", "item": ["painkillers", 1]}
+    ]},
+    "antenna": {"char": "n", "name": "antenna mast", "prompt": "Listen in on the antenna", "sfx": "radio", "finds": [
+      {"t": "Two haulers, bad code, one hidden package.", "clue": true},
+      {"t": "You tune past a patrol. The patrol tunes back.", "alarm": true},
+      {"t": "Ledger traffic, unencrypted. You keep a copy.", "item": ["data_shard", 1]},
+      {"t": "Static up the arm and out of the elbow.", "hurt": 7},
+      {"t": "A bird's nest of wire, and the moths that live in it.", "animal": "moth", "item": ["scrap", 1]},
+      {"t": "Somebody leans in to hear.", "who": "Turn it a bit. My show's on.", "mood": 6},
+      {"t": "A numbers station. The numbers are paces.", "clue": true}
+    ]},
+    "ruin": {"char": "z", "name": "ruin", "prompt": "Dig through the wreck", "sfx": "land", "r": 1.2, "finds": [
+      {"t": "A kitchen drawer, whole, with the kitchen gone.", "item": ["scrap", 2]},
+      {"t": "The wall you leaned on was the last one standing.", "hurt": 9},
+      {"t": "A lockbox. Time already picked it.", "cr": [22, 42]},
+      {"t": "A family of rats moves out in good order.", "animal": "rat"},
+      {"t": "A child's drawing of the street, with one thing coloured in.", "clue": true},
+      {"t": "This was somebody's cellar. It is somebody's burrow now.", "grub": true},
+      {"t": "Someone has stopped behind you, hat in hand.", "who": "That was the bakery. Keep what you find.", "mood": 5, "item": ["old_tape", 1]},
+      {"t": "First-aid cabinet, door rusted shut until now.", "item": ["medkit", 1]}
+    ]},
+    "dome": {"char": "o", "name": "habitat dome", "prompt": "Try the dome's hatch", "sfx": "pod_open", "r": 1.7, "law": "trespass", "finds": [
+      {"t": "Unlocked. Dinner is still on the table.", "item": ["paste_ration", 2]},
+      {"t": "The hatch is wired to something that hates you.", "hurt": 9},
+      {"t": "A jar on the shelf by the door.", "cr": [18, 34]},
+      {"t": "Pinned by the door: a chart with one spot circled.", "clue": true},
+      {"t": "The pet gets out. It looks delighted.", "animal": "lizard"},
+      {"t": "The house alarm has a very good speaker.", "alarm": true},
+      {"t": "Somebody was home after all, and somebody was watching.", "who": "Hey! People live in there!", "mood": -10}
+    ]},
+    "tower": {"char": "Y", "name": "billboard tower", "prompt": "Climb the billboard tower", "sfx": "step", "r": 1.6, "finds": [
+      {"t": "From the top the whole flat lies open.", "clue": true},
+      {"t": "A painter's platform, brushes and lunch money included.", "cr": [16, 30]},
+      {"t": "Rung nine is missing. So was your grip.", "hurt": 9},
+      {"t": "Moths, thick as paint, all over the warm side.", "animal": "moth"},
+      {"t": "You unbolt what you can carry.", "item": ["scrap", 4]},
+      {"t": "Someone shades their eyes and shouts up.", "who": "What's it say on the back?", "mood": 5},
+      {"t": "A climber left a kit bag tied to the rail.", "item": ["medkit", 1]}
+    ]}
+  },
+  "cache": [
+    {"t": "Exactly where the mark said.", "cr": [45, 70]},
+    {"t": "Oilcloth, string, and a good knot.", "cr": [25, 40], "item": ["medkit", 1]},
+    {"t": "A courier's drop, a year late.", "item": ["data_shard", 1]},
+    {"t": "Two of everything. Somebody planned a trip for two.", "cr": [20, 35], "item": ["painkillers", 2]},
+    {"t": "A watch, wrapped in a letter that says sorry.", "item": ["heirloom_watch", 1]},
+    {"t": "Vouchers in a sock, sock in a boot, boot in a box.", "cr": [15, 25], "item": ["bribe_voucher", 1]},
+    {"t": "A coin older than the street it was under.", "item": ["pre_war_coin", 1]},
+    {"t": "Someone's emergency bag. This counts.", "cr": [30, 50], "item": ["spare_battery", 1]}
+  ],
+  "plain": {
+    "loot": [{"item": ["scrap", 1]}, {"cr": [2, 6]}, {"item": ["scrap", 1]}, {"cr": [3, 8]}],
+    "trap": [{"hurt": 5}],
+    "animal": [{"animal": "rat"}, {"animal": "roach"}, {"animal": "lizard"}]
+  }
+}

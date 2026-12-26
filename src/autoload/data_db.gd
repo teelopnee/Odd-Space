@@ -20,6 +20,7 @@ var interactions: Dictionary = {}
 var stories: Dictionary = {}
 var venues: Dictionary = {}
 var counters: Dictionary = {}  ## NPC counter-moves + approaches (data/counters.json)
+var scavenge: Dictionary = {}  ## what street props hide (data/scavenge.json, see Searchable)
 
 
 func _ready() -> void:
@@ -42,6 +43,7 @@ func reload() -> void:
 	stories = _load("stories.json")
 	venues = _load("venues.json")
 	counters = _load("counters.json")
+	scavenge = _load("scavenge.json")
 
 
 func faction_ids() -> Array:

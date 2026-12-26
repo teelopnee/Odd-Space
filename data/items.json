@@ -22,6 +22,26 @@
 		"price": 6,
 		"sell": true
 	},
+	"crystal_shard": {
+		"name": "Crystal Shard",
+		"desc": "Still glowing. Sells for 8 credits each.",
+		"price": 16,
+		"sell": true
+	},
+	"spore_cap": {
+		"name": "Spore Cap",
+		"desc": "Heals 8 HP. Chew, don't sniff.",
+		"price": 6,
+		"use": {
+			"heal": 8
+		}
+	},
+	"old_tape": {
+		"name": "Old Tape",
+		"desc": "Somebody's favourite song, once. Sells for 14.",
+		"price": 28,
+		"sell": true
+	},
 	"data_shard": {
 		"name": "Ledger Shard",
 		"desc": "Proof that someone, somewhere, embezzled. Sells for 80.",

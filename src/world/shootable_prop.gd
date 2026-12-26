@@ -55,6 +55,18 @@ func receive_attack(info: Dictionary) -> String:
 	return "hit"
 
 
+## Already broken when you arrive (searched on an earlier visit): dark, without the noise.
+func go_dark() -> void:
+	broken = true
+	if is_in_group("damageable"):
+		remove_from_group("damageable")
+	for n in glow_nodes:
+		if n is OmniLight3D:
+			n.visible = false
+		elif n is Label3D:
+			n.modulate = Color(0.3, 0.3, 0.35)
+
+
 func _break(attacker) -> void:
 	broken = true
 	remove_from_group("damageable")

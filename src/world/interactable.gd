@@ -17,6 +17,8 @@ const LAYER_INTERACT := 32
 			set_deferred("monitorable", value)
 		_notify_players()
 @export var one_shot := false
+## Metres added to the distance when the player's prompt picks between several things in reach.
+var bias := 0.0
 
 var _prompt_label: Label3D
 

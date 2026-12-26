@@ -1057,6 +1057,7 @@ func _build_cables() -> void:
 
 func _build_cells() -> void:
 	var dock_tiles: Array[Vector3] = []
+	var search_kinds: Dictionary = Searchable.by_char() if outdoor else {}
 	for z in height:
 		for x in width:
 			var c := cell(x, z)
@@ -1065,6 +1066,7 @@ func _build_cells() -> void:
 				result.spawns[SPAWN_CHARS[c]] = p
 			elif ACTOR_CHARS.has(c):
 				result.entities.append({"char": c, "pos": p})
+			var first_part := root.get_child_count()
 			match c:
 				"D":
 					dock_tiles.append(p)
@@ -1122,11 +1124,29 @@ func _build_cells() -> void:
 					_dome(p)
 				"Y":
 					_ad_tower(p)
+			if search_kinds.has(c):
+				_searchable(str(search_kinds[c]), "%d,%d" % [x, z], p, first_part)
 	if not dock_tiles.is_empty():
 		var sum := Vector3.ZERO
 		for t in dock_tiles:
 			sum += t
 		_dock(sum / dock_tiles.size())
+
+
+## Make the prop that was just built searchable. Never touches rng: shop signs come out of the same stream,
+## and shop owners are remembered by them.
+func _searchable(kind: String, key: String, p: Vector3, first_part: int) -> void:
+	var parts: Array[Node] = []
+	for i in range(first_part, root.get_child_count()):
+		var n := root.get_child(i)
+		if not n.is_in_group("life_spot"):
+			parts.append(n)
+	if parts.is_empty():
+		return
+	var it := Searchable.new()
+	it.setup(kind, key, parts, owner_faction)
+	it.position = Vector3((parts[0] as Node3D).position.x, 0.8, (parts[0] as Node3D).position.z)
+	root.add_child(it)
 
 
 func _crate(p: Vector3, stash: bool) -> void:

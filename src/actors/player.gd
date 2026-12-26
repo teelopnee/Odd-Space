@@ -116,6 +116,10 @@ func set_cutscene(on: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	_tick_timers(delta)
+	_pick_wait -= delta
+	if _pick_wait <= 0.0 and _interactables.size() > 1:
+		_pick_wait = 0.12
+		_refresh_interactable()
 	var input_vec := Vector2.ZERO
 	if not input_locked and state != State.DEAD:
 		input_vec = Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -954,16 +958,26 @@ func _on_interactable_exited(area: Area3D) -> void:
 	_refresh_interactable()
 
 
+## Several things in reach: keep the prompt on the closest one while walking past them.
+var _shown_prompt := ""
+var _pick_wait := 0.0
+
+
 func _refresh_interactable() -> void:
 	_interactables = _interactables.filter(func(a): return is_instance_valid(a) and a.enabled)
 	var best: Area3D = null
 	var best_d := INF
 	for a in _interactables:
-		var d := a.global_position.distance_to(global_position)
+		var d: float = a.global_position.distance_to(global_position) + a.bias
 		if d < best_d:
 			best_d = d
 			best = a
+	if best != null and best == _current_interactable and best.get_prompt() == _shown_prompt:
+		return
 	_current_interactable = best
+	_shown_prompt = best.get_prompt() if best != null else ""
+	if best is Searchable:
+		Tips.show("search")
 	EventBus.interact_prompt_changed.emit(best.get_prompt() if best != null else "")
 
 
