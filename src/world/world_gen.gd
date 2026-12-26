@@ -93,6 +93,8 @@ func _run(seed_value: int, env_id: String, controller: String, crisis: Dictionar
 	if compact:
 		_keep_the_town()
 	_connect()
+	if compact:
+		_open_pockets()
 	var out := []
 	for row in g:
 		out.append("".join(PackedStringArray(row)))
@@ -558,6 +560,61 @@ func _enemies_within(x: int, z: int, rad: int) -> int:
 
 
 ## Flood fill from the spawn; carve a path from any unreachable pocket to the reachable area.
+## _connect() only knows walls. On a dense map a ring of props can shut in a stall or a person: clear the
+## cheapest way out to ground you can really walk on.
+func _open_pockets() -> void:
+	var dirs := [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
+	for round_i in 40:
+		var seen := {spawn: true}
+		var stack := [spawn]
+		while not stack.is_empty():
+			var p: Vector2i = stack.pop_back()
+			for d in dirs:
+				var q: Vector2i = p + d
+				if not seen.has(q) and _open_ground(at(q.x, q.y)):
+					seen[q] = true
+					stack.append(q)
+		var shut := Vector2i(-1, -1)
+		for z in range(1, h - 1):
+			for x in range(1, w - 1):
+				var here := Vector2i(x, z)
+				var c := at(x, z)
+				if shut.x >= 0 or seen.has(here) or "#b~^ D.,_".contains(c):
+					continue
+				if dirs.any(func(d): return seen.has(here + d)):
+					continue
+				shut = here
+		if shut.x < 0:
+			return
+		# Breadth-first through props (never walls) to the nearest open ground.
+		var from := {shut: shut}
+		var queue := [shut]
+		var goal := Vector2i(-1, -1)
+		while not queue.is_empty() and goal.x < 0:
+			var p: Vector2i = queue.pop_front()
+			for d in dirs:
+				var q: Vector2i = p + d
+				if from.has(q) or "#b~^ DkVTmMS".contains(at(q.x, q.y)):
+					continue
+				from[q] = p
+				queue.append(q)
+				if seen.has(q):
+					goal = q
+					break
+		if goal.x < 0:
+			put(shut.x, shut.y, ".")  # nothing but walls around it: nobody could ever get there
+			continue
+		var cur: Vector2i = from[goal]
+		while cur != shut:
+			if not _open_ground(at(cur.x, cur.y)):
+				put(cur.x, cur.y, ".")
+			cur = from[cur]
+
+
+func _open_ground(c: String) -> bool:
+	return ".,_PNWMEGBHRUFQJZ".contains(c)
+
+
 func _connect() -> void:
 	var walk := func(c: String) -> bool:
 		return not ["#", "b", "~", "^", " "].has(c)
