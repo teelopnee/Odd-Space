@@ -1361,13 +1361,33 @@ func _end_errand() -> void:
 	errand_done.emit()
 
 
-## In the middle of a scene: stay put, looking at you, instead of wandering off or sitting down.
-func stand_by(pose: String, t: float) -> void:
+## In the middle of a scene: stay put, looking at you (or at `face`), instead of wandering off or sitting down.
+func stand_by(pose: String, t: float, face: Vector3 = Vector3.ZERO) -> void:
 	end_activity()
 	activity = pose
 	_act_target = global_position
 	_act_time = t
-	_act_face = (_player.global_position - global_position) * Vector3(1, 0, 1) if _player and is_instance_valid(_player) else Vector3.BACK
+	_act_face = face * Vector3(1, 0, 1)
+	if _act_face == Vector3.ZERO:
+		_act_face = (_player.global_position - global_position) * Vector3(1, 0, 1) if _player and is_instance_valid(_player) else Vector3.BACK
+
+
+## Carry on with what you're doing here for at least `t` seconds (on the way somewhere: stop and check the phone).
+func linger(t: float, face: Vector3) -> void:
+	if activity != "" and _act_time > 0.0:
+		_act_time = maxf(_act_time, t)
+	else:
+		stand_by("phone", t, face)
+
+
+## Move house: stand here now, and live around here from now on.
+func settle(at: Vector3) -> void:
+	end_activity()
+	global_position = Vector3(at.x, global_position.y, at.z)
+	velocity = Vector3.ZERO
+	_home = global_position
+	_wander_target = _home
+	_strolling = false
 
 
 func story_left(sid: String) -> void:
@@ -1421,8 +1441,8 @@ func _life(delta: float) -> void:
 		_act_face = (_player.global_position - global_position) * Vector3(1, 0, 1)
 		_act_time = 2.2
 		say(Copy.expand("#wave_hi#", _rng, {"name": Game.player_name}), 2.2)
-	if _bark_timer > 0.0 or state != "idle" or _player == null:
-		return
+	if _bark_timer > 0.0 or state != "idle" or _player == null or story_id.begins_with("street:"):
+		return  # (people in the middle of an incident don't chat about the weather)
 	_bark_timer = _rng.randf_range(9.0, 22.0)
 	var d := global_position.distance_to(_player.global_position)
 	if d > 11.0:

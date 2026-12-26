@@ -4,14 +4,17 @@ shader_type canvas_item;
 // costs the same on every GPU (tablet friendly). Sits under the HUD layer.
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
-uniform float focus_center : hint_range(0.0, 1.0) = 0.56;
-uniform float focus_width : hint_range(0.0, 0.5) = 0.16;
-uniform float falloff : hint_range(0.01, 1.0) = 0.30;
+// Sharp between focus_top and focus_bottom (0 = top edge of the screen). The street ahead of you is the upper
+// half of the picture: people and things up there must read, so the blur only starts near the very top.
+uniform float focus_top : hint_range(0.0, 1.0) = 0.12;
+uniform float falloff_top : hint_range(0.01, 1.0) = 0.16;
+uniform float focus_bottom : hint_range(0.0, 1.0) = 0.74;
+uniform float falloff_bottom : hint_range(0.01, 1.0) = 0.30;
 uniform float max_lod : hint_range(0.0, 5.0) = 2.1;
-uniform float top_strength : hint_range(0.0, 2.0) = 1.0;
+uniform float top_strength : hint_range(0.0, 2.0) = 0.8;
 uniform float bottom_strength : hint_range(0.0, 2.0) = 0.8;
 uniform float vignette : hint_range(0.0, 1.5) = 0.55;
-uniform float aberration : hint_range(0.0, 4.0) = 1.4;
+uniform float aberration : hint_range(0.0, 4.0) = 0.6;
 uniform float grain : hint_range(0.0, 0.2) = 0.035;
 uniform vec4 shadow_tint : source_color = vec4(0.18, 0.12, 0.32, 1.0);
 uniform vec4 highlight_tint : source_color = vec4(1.0, 0.86, 0.7, 1.0);
@@ -24,11 +27,10 @@ float hash(vec2 p) {
 
 void fragment() {
 	vec2 uv = SCREEN_UV;
-	float d = uv.y - focus_center;
 	float amount = 0.0;
 	if (tilt_shift) {
-		amount = smoothstep(focus_width, focus_width + falloff, abs(d));
-		amount *= d < 0.0 ? top_strength : bottom_strength;
+		amount = smoothstep(0.0, falloff_top, focus_top - uv.y) * top_strength
+			+ smoothstep(0.0, falloff_bottom, uv.y - focus_bottom) * bottom_strength;
 	}
 	float lod = amount * max_lod;
 	vec2 o = SCREEN_PIXEL_SIZE * (0.75 + lod * 1.6);

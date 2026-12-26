@@ -651,6 +651,6 @@ func attach_marker(node: Node3D, text: String, color: Color) -> void:
 	var beam := MeshInstance3D.new()
 	beam.mesh = q
 	beam.rotation_degrees.z = 180.0
-	beam.position = Vector3(0, 3.0, 0)
+	beam.position = Vector3(0, 3.0, -0.45)  # behind them: in front it washed out the very person it points at
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(beam)

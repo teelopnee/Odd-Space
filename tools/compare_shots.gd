@@ -22,6 +22,8 @@ var _clock := 0.0
 
 func _process(delta: float) -> bool:
 	_clock += delta
+	# Only the last second before a picture is drawn: software rendering takes seconds per frame.
+	_draw(_step >= 3 and _until - _clock < 1.0)
 	if _clock < _until:
 		return false
 	match _step:
@@ -60,6 +62,11 @@ func _process(delta: float) -> bool:
 			_shot("later")
 			_step = 1
 	return false
+
+
+func _draw(on: bool) -> void:
+	RenderingServer.viewport_set_update_mode(root.get_viewport_rid(),
+		RenderingServer.VIEWPORT_UPDATE_ALWAYS if on else RenderingServer.VIEWPORT_UPDATE_DISABLED)
 
 
 func _load(p: Array) -> void:

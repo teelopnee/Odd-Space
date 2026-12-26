@@ -92,6 +92,7 @@ func _run(seed_value: int, env_id: String, controller: String, crisis: Dictionar
 	_population(controller, crisis, anomaly_fx, difficulty, recruit_ok)
 	if compact:
 		_keep_the_town()
+		_clear_view()
 	_connect()
 	if compact:
 		_open_pockets()
@@ -407,6 +408,16 @@ func _landing_zone() -> void:
 		for x in range(pad.x, pad.x + 3):
 			put(x, z, "D")
 	put(spawn.x, spawn.y, "P")
+
+
+## Nothing taller than the hero between the camera and the landing spot: the first picture used to be a tree.
+func _clear_view() -> void:
+	for z in range(spawn.y + 1, spawn.y + 4):
+		for x in range(spawn.x - 1, spawn.x + 2):
+			var c := at(x, z)
+			if "g=khAVtoYnzrcuKTmXqS".contains(c):
+				put(x, z, ".")
+				_place_near(c, x + (6 if x >= spawn.x else -6), z - 1)  # moved aside, not lost
 
 
 func _place_near(c: String, x: int, z: int) -> void:

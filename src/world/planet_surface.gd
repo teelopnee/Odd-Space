@@ -168,6 +168,7 @@ func _landing() -> void:
 	var crane := create_tween().set_parallel()
 	crane.tween_property(camera_rig, "pitch_degrees", camera_pitch, 4.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	crane.tween_property(camera_rig, "distance", camera_distance, 4.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_set_the_scene()
 	if ship:
 		var final_y := ship.position.y
 		ship.position.y = final_y + 14.0
@@ -192,6 +193,14 @@ func _landing() -> void:
 	player.set_cutscene(false)
 	Saga.play_bookend("open", "1")  # the hand-written opening of the story (once per life)
 	Tips.show("first_planet")
+
+
+## While the camera is still up high: people and the landing incident go where you'll be looking.
+func _set_the_scene() -> void:
+	for i in 2:
+		await get_tree().physics_frame  # sight lines need the level's colliders in place
+	if is_inside_tree():
+		ArrivalStage.set_up(self)
 
 
 func _reverse_rain() -> void:

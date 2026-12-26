@@ -69,6 +69,12 @@ Non-city biomes also grow a frontier settlement around the pad. `PlanetSurface._
 nudges hues/fog/sun/weather from the planet seed, so two planets of one biome never look alike.
 Preview any map as text: `godot --headless --path . --script res://tools/print_world.gd -- <biome|all> <seed>`.
 
+New planets carry `map: 2` (`PlanetGenerator.MAP_VERSION`) = compact layouts; planets from older saves keep version 1.
+
+A planet stays busy through three small parts: `Searchable` (props you can search, `data/scavenge.json`), `StreetDirector`
+(street events that walk up to you; bookkeeping in `Stories`, texts in `data/stories.json`) and `ArrivalStage` (who and what
+is in the first picture after landing).
+
 `Level.refresh_quests()` spawns whatever `Saga.spawns_for(planet)` asks for: persona NPCs with
 quest markers, quest-item crates with guards, elite/boss enemies tagged with `saga_tag`.
 

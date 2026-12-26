@@ -152,3 +152,13 @@ content counts over `data/*.json` and `assets/audio`, research in the table abov
   save line was a raw ISO timestamp printed over the striped sun; "WAKE UP IN: CARGO HOLD" contradicted "Cold Storage
   Lot 47" beside it. All fixed (START begins only from a pad; hints follow the input device; touch-on = touch prompts;
   "6 Nov, 12:35" on a dark plate; "COLD STORAGE LOT 47 - CARGO HOLD").
+- World density, first pass (branch `world-density`, not in `main` until the owner has played it). Complaint: the world
+  felt empty and every run felt the same. Measured with `tools/world_density.gd` (a stand-in for the owner's
+  `density_test.gd`, so compare its numbers only with each other): props without a use 84% -> 13%, ground with nothing within
+  reach 30% -> 3%, things met twice in one life 13.7 -> 0. How: 5 worlds without a repeated biome, crisis or anomaly; maps
+  with half the walking and the same shops and people; 18 kinds of props you can search with one press; street events that
+  come to you while you walk; people and an event in the first picture after landing; a lens that keeps the upper half sharp.
+  Old bugs found on the way (all in v0.17.2 too): every civilian's home was the map corner, so whole streets slowly walked off
+  to it; the navmesh got lost on quick planet changes; frontier villages were rebuilt differently on every visit; an empty tip
+  box stayed on screen after every cutscene; people who wanted to talk to you got stuck on the first crate. Still open: only 16
+  street events, so a long life goes quiet; nobody has played this on a real tablet yet.

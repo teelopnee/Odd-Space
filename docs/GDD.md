@@ -67,7 +67,7 @@
   (bounty, lost item, ad sabotage). Journal tab with cast portraits revealed as the story unfolds.
 - **Dense random worlds**: per-biome generators (city grid with markets and plazas, swamp canals
   with boardwalks, plastic-glacier desert with ad towers, mesa canyon, crystal pools), random map
-  size, frontier towns around the pad, foreground dressing, sky traffic, per-seed palette/weather.
+  size (compact), frontier towns around the pad, foreground dressing, sky traffic, per-seed palette/weather.
 
 ## 3d. Life paths (v0.4)
 - Origin = 6 tags: **class** (5 Consortium heirs, old money, executive, middle manager, gig worker, working poor,
@@ -80,7 +80,10 @@
   stream / seize / reparations / redeem...); 8 twist choices incl. defecting to the villain; 15 finales + 5 for
   defectors; 12 early endings when your Motivation comes true first; endings are composed: 3.1M distinct.
 - **Planet stories**: each world's crisis becomes a local arc with 5 resolutions that change the planet (crisis
-  resolved/worse, prices, air, liberation). **Street events**: 16 incidents, 69 gated choices.
+  resolved/worse, prices, air, liberation). **Street events**: 16 incidents, 69 gated choices, each met once per life:
+  one is going on where you land, the others come to you while you walk when it has been quiet for 60-90 seconds.
+- **Searching**: 18 kinds of street props (8-12 per biome) answer to one press within a second - items, clues, traps,
+  animals, witnesses - and stay visibly searched.
 
 ## 3e. A living, reactive world (v0.5)
 - **Venues**: every shop sign is a place (bar, karaoke, arcade, clinic, pawn, cryo-motel, loans, tattoo, tapes,

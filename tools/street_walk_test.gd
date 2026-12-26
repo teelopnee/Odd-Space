@@ -26,6 +26,7 @@ func _process(delta: float) -> bool:
 	var args := OS.get_cmdline_user_args()
 	match _step:
 		0:
+			root.size = Vector2i(1280, 800)  # headless opens a square 64x64 window: use the tablet's 16:10 picture
 			var game_seed := int(args[1]) if args.size() > 1 else 4242
 			seed(game_seed)
 			g.settings["tips"] = "off"

@@ -29,6 +29,7 @@ func _process(delta: float) -> bool:
 	var p = get_first_node_in_group("player")
 	match _step:
 		0:
+			root.size = Vector2i(1280, 800)  # headless opens a square 64x64 window: use the tablet's 16:10 picture
 			seed(5)
 			g.settings["tips"] = "off"
 			g.new_game("Local", {"class": "gig_worker"}, 5)
