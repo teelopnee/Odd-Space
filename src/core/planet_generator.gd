@@ -9,6 +9,7 @@ extends RefCounted
 ## worlds (and the number of worlds) it was made with even when the generator changes.
 
 const LAWLESS := ""
+const MAP_VERSION := 2  ## which WorldGen map sizes new worlds get; stored per planet, so old saves keep theirs
 const GALAXY_SIZE := 5  ## worlds per universe: few enough that no two share a biome or a crisis
 
 
@@ -51,6 +52,7 @@ static func generate(planet_seed: int, index: int = 0, taken: Dictionary = {}) -
 	var planet := {
 		"id": "planet_%d_%d" % [index, planet_seed % 100000],
 		"seed": planet_seed,
+		"map": MAP_VERSION,
 		"name": _make_name(rng, data.get("names", {})),
 		"environment": env.get("id", ""),
 		"controller": controller,

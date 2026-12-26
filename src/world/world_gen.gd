@@ -10,6 +10,11 @@ extends RefCounted
 ##   ad_desert    : dune rocks, ruined billboard towers, a domed settlement
 ##   rust_canyon  : mesa cliffs, mining rigs, shack town
 ##   crystal_moon : crystal fields, glowing pools, habitat domes
+##
+## MAP SIZES. Worlds made since the density pass carry "map": 2 (PlanetGenerator.MAP_VERSION) and get a
+## compact map: about half the walking, the same shops, people and services. Worlds in older saves have no
+## "map" key and keep the layout they were visited with, tile for tile - shop owners are remembered by the
+## position of their door. So the version-1 path must never change the order of its r.* calls.
 
 var r := RandomNumberGenerator.new()
 var w := 40
@@ -20,11 +25,25 @@ var pad := Vector2i.ZERO
 var spawn := Vector2i.ZERO
 var noise := FastNoiseLite.new()
 var crisis_id := ""
+var compact := false
+
+## Compact maps keep what the big ones averaged (12 maps per biome): shop doors + stalls, and civilians.
+const SHOPS := {"neon_sprawl": 30, "toxic_swamp": 8, "ad_desert": 7, "rust_canyon": 8, "crystal_moon": 6}
+const PEOPLE := {"neon_sprawl": 26, "toxic_swamp": 16, "ad_desert": 16, "rust_canyon": 16, "crystal_moon": 15}
+## Props every compact map of a biome has at least two of, so no visit runs out of different things to search.
+const MUST_HAVE := {
+	"neon_sprawl": ["j", "q", "=", "g", "w", "v", "i"],
+	"toxic_swamp": ["u", "g", "z", "j", "=", "w", "p"],
+	"ad_desert": ["r", "c", "Y", "n", "z", "j", "="],
+	"rust_canyon": ["t", "p", "r", "v", "=", "j", "w"],
+	"crystal_moon": ["c", "o", "n", "z", "j", "=", "w"],
+}
 
 
 static func generate(seed_value: int, env_id: String, controller: String, crisis: Dictionary, anomaly_fx: Dictionary,
-		difficulty: int, recruit_ok: bool) -> Dictionary:
+		difficulty: int, recruit_ok: bool, map_version: int = 1) -> Dictionary:
 	var gen := WorldGen.new()
+	gen.compact = map_version >= 2
 	return gen._run(seed_value, env_id, controller, crisis, anomaly_fx, difficulty, recruit_ok)
 
 
@@ -42,6 +61,9 @@ func _run(seed_value: int, env_id: String, controller: String, crisis: Dictionar
 	else:
 		w = r.randi_range(38, 50)
 		h = r.randi_range(28, 36)
+	if compact:
+		w = r.randi_range(33, 39) if biome == "neon_sprawl" else r.randi_range(29, 35)
+		h = r.randi_range(24, 28) if biome == "neon_sprawl" else r.randi_range(23, 26)
 	g = []
 	for z in h:
 		var row := []
@@ -68,6 +90,8 @@ func _run(seed_value: int, env_id: String, controller: String, crisis: Dictionar
 	_landing_zone()
 	_services()
 	_population(controller, crisis, anomaly_fx, difficulty, recruit_ok)
+	if compact:
+		_keep_the_town()
 	_connect()
 	var out := []
 	for row in g:
@@ -113,6 +137,8 @@ func fill_rect(x0: int, z0: int, rw: int, rh: int, c: String) -> void:
 func scatter(c: String, count: int, z_min: int = 2, z_max: int = -1, spacing: int = 1) -> void:
 	if z_max < 0:
 		z_max = h - 3
+	if compact:
+		count = ceili(count * float(THIN.get(c, 0.7)))
 	for i in count:
 		for attempt in 30:
 			var x := r.randi_range(1, w - 2)
@@ -120,6 +146,10 @@ func scatter(c: String, count: int, z_min: int = 2, z_max: int = -1, spacing: in
 			if is_free(x, z) and (spacing <= 0 or _clear_around(x, z, spacing)):
 				put(x, z, c)
 				break
+
+
+## Share of the big map's scattered props a compact map keeps (default 0.7; half the ground, so still denser).
+const THIN := {"N": 1.0, "W": 1.0, "o": 1.0, "Y": 1.0, "L": 0.6, "c": 0.5, "S": 1.0, "n": 1.0, "z": 1.0}
 
 
 func _clear_around(x: int, z: int, rad: int) -> bool:
@@ -178,7 +208,7 @@ func _city() -> void:
 				_market(x0, z0, x1, z1)
 			else:
 				# One or two buildings with an alley between, sidewalk dressing around.
-				if x1 - x0 >= 6 and r.randf() < 0.5:
+				if x1 - x0 >= (5 if compact else 6) and r.randf() < (0.8 if compact else 0.5):
 					var mid := (x0 + x1) / 2
 					fill_rect(x0, z0, mid - x0, z1 - z0 + 1, "b")
 					fill_rect(mid + 1, z0, x1 - mid, z1 - z0 + 1, "b")
@@ -194,7 +224,7 @@ func _city() -> void:
 			var side: int = -1 if k % 2 == 0 else 2
 			var px: int = sx + side
 			if is_free(px, zz):
-				put(px, zz, "L" if k % 3 == 0 else ["j", "q", "i", "w", "v", "g", "A", "j"][r.randi() % 8])
+				put(px, zz, "L" if k % (5 if compact else 3) == 0 else ["j", "q", "i", "w", "v", "g", "A", "j"][r.randi() % 8])
 	# Crosswalk-side vendors and crowds hang around the intersections.
 	for sx in xs:
 		for sz in zs:
@@ -260,7 +290,7 @@ func _desert() -> void:
 			var n := noise.get_noise_2d(x, z)
 			if n > 0.36:
 				put(x, z, "^")
-			elif n > 0.22 and r.randf() < 0.3:
+			elif n > 0.22 and r.randf() < (0.2 if compact else 0.3):
 				put(x, z, "c")
 	for i in r.randi_range(6, 10):
 		cluster("r", r.randi_range(3, w - 4), r.randi_range(3, h - 12), r.randi_range(3, 6), 2)
@@ -307,7 +337,7 @@ func _crystal() -> void:
 			var n := noise.get_noise_2d(x, z)
 			if n > 0.38:
 				put(x, z, "~")
-			elif n > 0.18 and r.randf() < 0.35:
+			elif n > 0.18 and r.randf() < (0.2 if compact else 0.35):
 				put(x, z, "c")
 	for i in r.randi_range(3, 5):
 		scatter("o", 1, 2, h - 6, 2)
@@ -335,7 +365,15 @@ func _settlement() -> void:
 	var cz := pad.y + 1
 	var hut := "o" if biome == "crystal_moon" or biome == "ad_desert" else "b"
 	var spots := [Vector2i(-9, -4), Vector2i(8, -4), Vector2i(-10, 2), Vector2i(9, 2), Vector2i(-5, -8), Vector2i(4, -8)]
-	spots.shuffle()
+	# Own generator: Array.shuffle() draws from the global one, so the huts (and everything placed after
+	# them) moved on every visit, and nothing could be remembered by position.
+	var order := RandomNumberGenerator.new()
+	order.seed = r.seed
+	for i in range(spots.size() - 1, 0, -1):
+		var j := order.randi_range(0, i)
+		var swap: Vector2i = spots[i]
+		spots[i] = spots[j]
+		spots[j] = swap
 	for i in r.randi_range(3, 5):
 		var o: Vector2i = spots[i]
 		var x := cx + o.x
@@ -421,11 +459,67 @@ func _population(controller: String, crisis: Dictionary, fx: Dictionary, difficu
 		"oxy": {"G": 1, "E": 1, "J": 1, "Q": 1}, "lumen": {"G": 1, "J": 2, "F": 1}, "": {"R": 2, "F": 3, "B": 1}}
 	var t: Dictionary = table.get(controller, table[""])
 	var mult := float(crisis.get("enemy_mult", 1.0)) * (0.8 + 0.25 * difficulty)
+	if compact:
+		mult *= 0.75  # half the ground: the same number of patrols would leave no quiet street
 	for ch in t:
 		for i in roundi(int(t[ch]) * mult):
 			_scatter_enemy(ch)
 	for i in int(fx.get("extra_bugs", 0)):
 		_scatter_enemy("B")
+
+
+## Compact maps: put back whatever the smaller grid had no room for - services, shops, people, prop kinds.
+func _keep_the_town() -> void:
+	for c in ["V", "m", "M", "T"]:
+		if _count(c) == 0:
+			_place_anywhere(c, pad.x + 1, pad.y)
+	var shops: int = SHOPS.get(biome, 6)
+	for i in 40:
+		if _count("k") + _buildings() >= shops:
+			break
+		_place_stall()
+	for c in MUST_HAVE.get(biome, []):
+		for i in 2 - _count(c):
+			_place_anywhere(c)
+	for i in int(PEOPLE.get(biome, 15)) + r.randi() % 3 - _count("N"):
+		_place_anywhere("N")
+
+
+func _count(c: String) -> int:
+	var n := 0
+	for row in g:
+		n += row.count(c)
+	return n
+
+
+## Building blocks as LevelBuilder will see them (one shop front each).
+func _buildings() -> int:
+	var n := 0
+	for z in range(1, h - 1):
+		for x in range(1, w - 1):
+			if at(x, z) == "b" and at(x - 1, z) != "b" and at(x, z - 1) != "b":
+				n += 1
+	return n
+
+
+## A free tile, near (nx, nz) when given, that leaves its neighbours walkable.
+func _place_anywhere(c: String, nx: int = -1, nz: int = -1) -> void:
+	for attempt in 120:
+		var x := r.randi_range(1, w - 2) if nx < 0 else clampi(nx + r.randi_range(-7, 7), 1, w - 2)
+		var z := r.randi_range(2, h - 3) if nz < 0 else clampi(nz + r.randi_range(-4, 5), 2, h - 3)
+		if is_free(x, z) and (attempt > 60 or _clear_around(x, z, 1)):
+			put(x, z, c)
+			return
+
+
+## A market stall with its counter side (south) and both flanks free.
+func _place_stall() -> void:
+	for attempt in 120:
+		var x := r.randi_range(2, w - 3)
+		var z := r.randi_range(2, h - 4)
+		if is_free(x, z) and ".,".contains(at(x, z + 1)) and ".,".contains(at(x - 1, z)) and ".,".contains(at(x + 1, z)):
+			put(x, z, "k")
+			return
 
 
 const ENEMY_MAP_CHARS := ["E", "G", "B", "H", "R", "U", "F", "Q", "J", "Z"]

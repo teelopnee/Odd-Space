@@ -54,7 +54,7 @@ func _is_outdoor() -> bool:
 
 func _get_layout() -> Array:
 	var gen := WorldGen.generate(level_seed, str(env_layer.get("id", "")), owner_faction, crisis_layer,
-		anomaly_layer.get("effects", {}), int(planet.get("difficulty", 1)), not Crew.is_full())
+		anomaly_layer.get("effects", {}), int(planet.get("difficulty", 1)), not Crew.is_full(), int(planet.get("map", 1)))
 	return gen.layout
 
 

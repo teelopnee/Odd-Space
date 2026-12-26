@@ -69,8 +69,9 @@ func _process(_delta: float) -> bool:
 			for e in get_nodes_in_group("enemy"):
 				e.free()
 			_foes.clear()
+			_arena()
 			_step = 4
-			_wait = 5
+			_wait = 20
 		4:
 			_weapons_start()
 			_step = 5
@@ -114,6 +115,22 @@ func _count_attackers() -> void:
 				shooters += 1
 	_max_shooters = maxi(_max_shooters, shooters)
 	_max_attackers = maxi(_max_attackers, attackers)
+
+
+## The weapon, dash and guard checks need a clear row 40 m wide, which no street has to offer: do them on
+## a bare slab beside the map, so they measure the weapons and not what happens to stand in the way.
+func _arena() -> void:
+	var slab := StaticBody3D.new()
+	slab.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(120, 1, 60)
+	cs.shape = shape
+	slab.add_child(cs)
+	_level.add_child(slab)
+	slab.global_position = Vector3(-200, -0.5, 0)
+	_player.velocity = Vector3.ZERO
+	_player.global_position = Vector3(-200, 0.1, 0)
 
 
 func _close() -> void:
